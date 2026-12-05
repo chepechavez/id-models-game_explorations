@@ -22,8 +22,8 @@ describe('practice engine (sin temporizador)', () => {
     window.localStorage.clear();
   });
 
-  it('crea sesiones de 6, 12 y 18 casos con progresión de niveles 1 -> 2 -> 3 y filtro de modelos', () => {
-    for (const count of [6, 12, 18] as const) {
+  it('crea sesiones de 6, 12, 18 y 21 casos con progresión de niveles 1 -> 2 -> 3 y filtro de modelos (incluyendo SAM)', () => {
+    for (const count of [6, 12, 18, 21] as const) {
       const session = createPracticeSession(cases, { roundCount: count }, 1000);
       expect(session.sequence).toHaveLength(count);
       expect(session.phase).toBe('open');
@@ -39,14 +39,15 @@ describe('practice engine (sin temporizador)', () => {
 
     const filtered = createPracticeSession(
       cases,
-      { roundCount: 6, selectedModels: ['action-mapping', 'addie'] },
+      { roundCount: 6, selectedModels: ['sam', 'action-mapping'] },
       1000
     );
     expect(filtered.sequence).toHaveLength(6);
     for (const id of filtered.sequence) {
       const item = cases.find((c) => c.id === id)!;
-      expect(['action-mapping', 'addie']).toContain(item.model);
+      expect(['sam', 'action-mapping']).toContain(item.model);
     }
+    expect(filtered.sequence.some((id) => cases.find((c) => c.id === id)?.model === 'sam')).toBe(true);
   });
 
   it('permite seleccionar/cambiar opción solo en fase open e ignora cambios en revealed', () => {
@@ -264,5 +265,42 @@ describe('practice engine (sin temporizador)', () => {
       JSON.stringify({ ...session, phase: 'revealed', answers: [] })
     );
     expect(loadPracticeSession(cases)).toBeNull();
+  });
+
+  it('soporta seleccionar, confirmar y resumir estadísticas para casos de SAM', () => {
+    const seq = ['sam-1', 'sam-2', 'sam-3'];
+    let session = createPracticeSession(cases, { roundCount: 6, selectedModels: ['sam', 'addie'] }, 1000, seq);
+
+    // sam-1: acierto
+    session = selectOption(session, 'sam');
+    session = confirmAnswer(session, cases);
+    expect(session.answers[0].correct).toBe(true);
+    session = nextCase(session);
+
+    // sam-2: fallo con pebble-in-the-pond
+    session = selectOption(session, 'pebble-in-the-pond');
+    session = confirmAnswer(session, cases);
+    expect(session.answers[1].correct).toBe(false);
+    session = nextCase(session);
+
+    // sam-3: acierto
+    session = selectOption(session, 'sam');
+    session = confirmAnswer(session, cases);
+    expect(session.answers[2].correct).toBe(true);
+    session = nextCase(session);
+
+    expect(session.phase).toBe('final');
+    const summary = computePracticeSummary(session, cases);
+    expect(summary.total).toBe(3);
+    expect(summary.correctCount).toBe(2);
+    expect(summary.score).toBe(BASE_CORRECT_POINTS * 2);
+    expect(summary.failedCaseIds).toEqual(['sam-2']);
+
+    const samStats = summary.byModel.find((m) => m.modelId === 'sam');
+    expect(samStats).toBeDefined();
+    expect(samStats?.rounds).toBe(3);
+    expect(samStats?.correct).toBe(2);
+    expect(samStats?.accuracyPct).toBe(67);
+    expect(samStats?.mostFrequentTrap).toBe('pebble-in-the-pond');
   });
 });

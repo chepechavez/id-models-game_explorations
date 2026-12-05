@@ -309,7 +309,10 @@ export function loadPracticeSession(cases: CaseItem[]): PracticeSession | null {
     if (
       !cfg ||
       typeof cfg !== 'object' ||
-      (cfg.roundCount !== 6 && cfg.roundCount !== 12 && cfg.roundCount !== 18)
+      (cfg.roundCount !== 6 &&
+        cfg.roundCount !== 12 &&
+        cfg.roundCount !== 18 &&
+        cfg.roundCount !== 21)
     ) {
       return null;
     }

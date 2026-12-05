@@ -1,5 +1,6 @@
 export type ModelId =
   | 'action-mapping'
+  | 'sam'
   | '4c-id'
   | 'addie'
   | 'dick-carey'
@@ -54,7 +55,7 @@ export interface ModelGuideItem {
   shortName: string;
   author: string;
   year: string;
-  roleLayer: 'motor-pedagogico' | 'contenedor-gestion';
+  roleLayer: 'motor-pedagogico' | 'contenedor-gestion' | 'proceso-agil';
   color: string;
   accentBg: string;
   essence: string;
@@ -80,7 +81,7 @@ export interface ModelGuideItem {
 
 export type RoundPhase = 'lobby' | 'open' | 'closed' | 'revealed' | 'final';
 
-export type SessionRoundCount = 6 | 12 | 18;
+export type SessionRoundCount = 6 | 12 | 18 | 21;
 
 export interface RoomConfig {
   roundCount: SessionRoundCount;

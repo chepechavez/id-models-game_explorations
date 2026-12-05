@@ -27,11 +27,14 @@ test('Flujo completo E2E: Modo práctica individual (configuración, recarga, Va
   await page.click('#topbar-practice-link');
   await expect(page.locator('#practice-setup')).toBeVisible();
 
-  // 2. Verificar filtro de modelos y aviso de repetición
+  // 2. Verificar opción de 21 casos (7 modelos), chip de SAM, filtro de modelos y aviso de repetición
+  await expect(page.locator('#practice-rounds-21')).toBeVisible();
+  await expect(page.locator('#practice-model-toggle-sam')).toBeVisible();
   await page.click('#practice-rounds-12');
   await page.click('#practice-model-toggle-addie');
   await page.click('#practice-model-toggle-dick-carey');
   await page.click('#practice-model-toggle-4c-id');
+  await page.click('#practice-model-toggle-sam');
   await expect(page.locator('#practice-repeat-warning')).toBeVisible();
 
   await page.getByRole('button', { name: 'Activar todos' }).click();
@@ -48,6 +51,33 @@ test('Flujo completo E2E: Modo práctica individual (configuración, recarga, Va
   // Consultar Vademécum sin perder el progreso
   await page.click('#practice-tab-guide-btn');
   await expect(page.locator('#vademecum-guide')).toBeVisible();
+
+  // Verificar rótulos y orden en «Información adicional» de una ficha (ej. SAM)
+  const samDetails = page.locator('#guide-card-sam .guide-additional-details');
+  await samDetails.locator('summary').click();
+  await expect(samDetails).toContainText('Fases / Componentes del modelo');
+  await expect(samDetails).toContainText('Recomendación por sector');
+  await expect(samDetails).toContainText('Notas de autor');
+  const authorBoxText = await samDetails.locator('.author-citation-box').innerText();
+  const citePos = authorBoxText.indexOf('Allen & Sites');
+  const notePos = authorBoxText.indexOf('En Leaving ADDIE for SAM');
+  const quotePos = authorBoxText.indexOf('«We need to use our knowledge');
+  expect(citePos).toBeGreaterThanOrEqual(0);
+  expect(notePos).toBeGreaterThan(citePos);
+  expect(quotePos).toBeGreaterThan(notePos);
+
+  // Cambiar a tabla comparativa: verificar ausencia de scroll vertical interno y multiselección de modelos
+  await page.click('#guide-mode-matrix-btn');
+  const hasInternalVerticalScroll = await page.locator('.matrix-table-wrap').evaluate((el) => {
+    return el.scrollHeight > el.clientHeight + 2;
+  });
+  expect(hasInternalVerticalScroll).toBe(false);
+
+  await page.click('#guide-filter-model-sam');
+  await page.click('#guide-filter-model-addie');
+  await expect(page.locator('.matrix-table-wrap table thead th')).toHaveCount(3);
+
+  await page.click('#guide-mode-cards-btn');
   await page.click('#practice-tab-brief-btn');
   await expect(page.locator('#practice-case-brief')).toBeVisible();
 

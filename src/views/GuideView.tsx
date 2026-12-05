@@ -1,10 +1,11 @@
-import React, { useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ModelGuideItem, ModelId } from '../types';
 
 interface GuideViewProps {
   models: ModelGuideItem[];
   highlightedOptions?: ModelId[];
   compact?: boolean;
+  inModal?: boolean;
 }
 
 type GuideDisplayMode = 'cards' | 'matrix';
@@ -60,6 +61,28 @@ const SYNTHESIZED_MATRIX: Record<
     ],
     contextFit: 'Corporativo: Muy alto | Académico: Bajo',
     outputArtifact: 'Action Map + Prototipo de Escenario + Project Outline (4 págs.)',
+  },
+  sam: {
+    essence: 'Proceso ágil iterativo (SAM1/SAM2) que sustituye análisis extensos y storyboards ambiguos por prototipos desechables desde el Savvy Start hacia experiencias CCAF (Allen & Sites, 2012).',
+    metaphor: 'Bocetar con piezas móviles: tres aproximaciones rápidas descartables preguntando «¿por qué NO deberíamos hacerlo así?» hasta la versión Gold.',
+    phases: [
+      'SAM1 (equipo acotado): Bucle Evaluate ⇄ Design ⇄ Develop (≥ 3 ciclos)',
+      'SAM2 Preparación: Antecedentes rápidos + Savvy Start (1–3 días, 3 prototipos)',
+      'SAM2 Diseño Iterativo: Project Plan + amplitud antes que profundidad (≤ 3 ciclos)',
+      'SAM2 Desarrollo: Design Proof (en LMS/herramienta final) + CCAF + Alpha → Beta → Gold',
+    ],
+    mindset: 'Prototipador ágil: adivina rápido, evalúa temprano con usuarios reales y desecha ideas sin apego.',
+    useWhen: [
+      'Guiones ambiguos, aprobaciones trabadas o expertos en desacuerdo.',
+      'Reunir a decisores, expertos y aprendices en un Savvy Start inicial.',
+      'Probar viabilidad técnica (Design Proof) y escalar entregas Alpha/Beta/Gold.',
+    ],
+    avoidWhen: [
+      'Licitación con alcance cerrado e inmutable o 5 entregables contractuales rígidos.',
+      'Certificación psicométrica de prerrequisitos (Entry Skills Line).',
+    ],
+    contextFit: 'Corporativo: Muy alto | Académico (módulos interactivos): Medio-alto',
+    outputArtifact: 'Prototipos Savvy Start + Design Proof + Rejillas CCAF + Alpha / Beta / Gold',
   },
   '4c-id': {
     essence: 'Integrar habilidades complejas en tareas completas del mundo real (de simples a complejas) con andamiaje decreciente y control de carga cognitiva (van Merriënboer, 2024).',
@@ -178,13 +201,27 @@ export const GuideView: React.FC<GuideViewProps> = ({
   models,
   highlightedOptions,
   compact = false,
+  inModal = false,
 }) => {
   const [displayMode, setDisplayMode] = useState<GuideDisplayMode>('cards');
   const [useSynthesizedMatrix, setUseSynthesizedMatrix] = useState<boolean>(true);
   const [filterOnlyRoundOptions, setFilterOnlyRoundOptions] = useState<boolean>(false);
-  const [selectedModelId, setSelectedModelId] = useState<ModelId | 'all'>('all');
+  const [selectedModelIds, setSelectedModelIds] = useState<ModelId[]>([]);
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [stickyTop, setStickyTop] = useState<number>(inModal ? 54 : 64);
+  const [showFloatingHeader, setShowFloatingHeader] = useState<boolean>(false);
+  const [colWidths, setColWidths] = useState<number[]>([]);
+  const [tableTotalWidth, setTableTotalWidth] = useState<number>(0);
+  const [scrollInfo, setScrollInfo] = useState<{
+    hasOverflow: boolean;
+    canLeft: boolean;
+    canRight: boolean;
+  }>({ hasOverflow: false, canLeft: false, canRight: false });
+
   const tableContainerRef = useRef<HTMLDivElement>(null);
+  const tableRef = useRef<HTMLTableElement>(null);
+  const theadRef = useRef<HTMLTableSectionElement>(null);
+  const floatingHeaderRef = useRef<HTMLDivElement>(null);
 
   const scrollTable = (direction: 'left' | 'right') => {
     if (tableContainerRef.current) {
@@ -193,11 +230,28 @@ export const GuideView: React.FC<GuideViewProps> = ({
     }
   };
 
+  const toggleModelFilter = (id: ModelId) => {
+    setFilterOnlyRoundOptions(false);
+    setSelectedModelIds((prev) => {
+      if (prev.includes(id)) {
+        return prev.filter((item) => item !== id);
+      }
+      const next = [...prev, id];
+      return next.length >= models.length ? [] : next;
+    });
+  };
+
+  const resetAllFilters = () => {
+    setSelectedModelIds([]);
+    setFilterOnlyRoundOptions(false);
+    setSearchQuery('');
+  };
+
   const filteredModels = models.filter((m) => {
     if (filterOnlyRoundOptions && highlightedOptions && highlightedOptions.length > 0) {
       if (!highlightedOptions.includes(m.id)) return false;
     }
-    if (selectedModelId !== 'all' && m.id !== selectedModelId) {
+    if (selectedModelIds.length > 0 && !selectedModelIds.includes(m.id)) {
       return false;
     }
     if (searchQuery.trim()) {
@@ -211,6 +265,9 @@ export const GuideView: React.FC<GuideViewProps> = ({
         ...m.phases,
         ...m.useWhen,
         ...m.avoidWhen,
+        m.contextFit.academic,
+        m.contextFit.corporate,
+        m.contextFit.bestFor,
         m.outputArtifact.name,
         m.outputArtifact.description,
       ]
@@ -220,6 +277,101 @@ export const GuideView: React.FC<GuideViewProps> = ({
     }
     return true;
   });
+
+  const syncHorizontalState = useCallback(() => {
+    const wrapEl = tableContainerRef.current;
+    if (!wrapEl) return;
+    if (floatingHeaderRef.current) {
+      floatingHeaderRef.current.scrollLeft = wrapEl.scrollLeft;
+    }
+    setScrollInfo({
+      hasOverflow: wrapEl.scrollWidth > wrapEl.clientWidth + 2,
+      canLeft: wrapEl.scrollLeft > 2,
+      canRight: wrapEl.scrollLeft + wrapEl.clientWidth < wrapEl.scrollWidth - 2,
+    });
+  }, []);
+
+  useEffect(() => {
+    if (displayMode !== 'matrix' || filteredModels.length === 0) {
+      setShowFloatingHeader(false);
+      return;
+    }
+
+    const wrapEl = tableContainerRef.current;
+    const tblEl = tableRef.current;
+    const theadEl = theadRef.current;
+    if (!wrapEl || !tblEl || !theadEl) return;
+
+    const modalCard = wrapEl.closest('.vademecum-modal-card') as HTMLElement | null;
+
+    const getStickyOffset = () => {
+      const headerEl = modalCard
+        ? modalCard.querySelector('.vademecum-modal-header')
+        : document.querySelector('.topbar');
+      return headerEl
+        ? Math.round(headerEl.getBoundingClientRect().height)
+        : inModal
+        ? 54
+        : 64;
+    };
+
+    const measureLayout = () => {
+      const offsetTop = getStickyOffset();
+      setStickyTop(offsetTop);
+
+      const ths = Array.from(theadEl.querySelectorAll('th'));
+      setColWidths(ths.map((th) => th.getBoundingClientRect().width));
+      setTableTotalWidth(tblEl.getBoundingClientRect().width);
+      syncHorizontalState();
+    };
+
+    const updateFloatingVisibility = () => {
+      const offsetTop = getStickyOffset();
+      const thresholdTop = modalCard
+        ? modalCard.getBoundingClientRect().top + offsetTop
+        : offsetTop;
+      const theadRect = theadEl.getBoundingClientRect();
+      const wrapRect = wrapEl.getBoundingClientRect();
+      const shouldShow =
+        theadRect.top < thresholdTop - 4 && wrapRect.bottom > thresholdTop + 80;
+      setShowFloatingHeader(shouldShow);
+      if (floatingHeaderRef.current) {
+        floatingHeaderRef.current.scrollLeft = wrapEl.scrollLeft;
+      }
+    };
+
+    measureLayout();
+    updateFloatingVisibility();
+
+    const scrollTarget: EventTarget = modalCard ?? window;
+    const onScroll = () => updateFloatingVisibility();
+    const onResize = () => {
+      measureLayout();
+      updateFloatingVisibility();
+    };
+
+    scrollTarget.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize);
+
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(() => {
+        measureLayout();
+        updateFloatingVisibility();
+      });
+      observer.observe(wrapEl);
+      observer.observe(tblEl);
+    }
+
+    return () => {
+      scrollTarget.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
+      observer?.disconnect();
+    };
+  }, [displayMode, filteredModels.length, useSynthesizedMatrix, inModal, syncHorizontalState]);
+
+  const hasActiveFilters =
+    selectedModelIds.length > 0 || filterOnlyRoundOptions || searchQuery.trim().length > 0;
 
   return (
     <section id="vademecum-guide" style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
@@ -245,7 +397,7 @@ export const GuideView: React.FC<GuideViewProps> = ({
           <div>
             <span className="kicker">Vademécum de arquitectura instruccional</span>
             <h2 style={{ fontSize: compact ? '1.25rem' : '1.5rem', marginTop: '0.2rem' }}>
-              Matriz comparativa de los 6 modelos
+              Matriz comparativa de los {models.length} modelos
             </h2>
             <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginTop: '0.25rem' }}>
               No memorices fases: contrasta las <strong>indicaciones</strong>,{' '}
@@ -287,7 +439,7 @@ export const GuideView: React.FC<GuideViewProps> = ({
           </div>
         </div>
 
-        {/* Nota epistemológica: Contenedor vs. Motor */}
+        {/* Nota epistemológica: Contenedor vs. Proceso ágil vs. Motor */}
         <div
           style={{
             background: 'rgba(14, 165, 233, 0.09)',
@@ -299,94 +451,124 @@ export const GuideView: React.FC<GuideViewProps> = ({
           }}
         >
           <strong style={{ color: '#7dd3fc' }}>
-            Distinción epistemológica — Contenedor de gestión vs. Motor pedagógico (Branch, 2009):
+            Distinción epistemológica — Contenedor de gestión, proceso ágil y motor pedagógico (Branch, 2009; Allen &amp; Sites, 2012):
           </strong>{' '}
           <strong>ADDIE</strong> es un paradigma iterativo de ciclo de vida y gobernanza de proyectos (no es
           sinónimo de cascada rígida), pero por sí solo no prescribe cómo gestionar la carga cognitiva ni cómo
-          estructurar problemas auténticos. Los otros 5 modelos (<strong>Action Mapping</strong>,{' '}
-          <strong>4C-ID</strong>, <strong>Dick &amp; Carey</strong>, <strong>Pebble in the Pond</strong> y{' '}
-          <strong>Backward Design</strong>) son motores de arquitectura didáctica.
+          estructurar problemas auténticos. <strong>SAM</strong> es un proceso ágil de aproximaciones sucesivas
+          que acopla nativamente sus prototipos rápidos al marco interactivo <strong>CCAF</strong> (Contexto,
+          Desafío, Actividad, Retroalimentación; Allen &amp; Sites, 2012, pp. 24–28, 37). Los otros 5 modelos (
+          <strong>Action Mapping</strong>, <strong>4C-ID</strong>, <strong>Dick &amp; Carey</strong>,{' '}
+          <strong>Pebble in the Pond</strong> y <strong>Backward Design</strong>) son motores de arquitectura
+          didáctica.
         </div>
 
-        {/* Barra de filtros rápidos */}
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            gap: '0.5rem',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-          }}
-        >
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
-            <button
-              type="button"
-              className={`btn btn-sm ${selectedModelId === 'all' ? 'btn-primary' : ''}`}
-              onClick={() => setSelectedModelId('all')}
-            >
-              Todos ({models.length})
-            </button>
-            {models.map((m) => {
-              const isHighlighted = highlightedOptions?.includes(m.id);
-              return (
-                <button
-                  key={m.id}
-                  type="button"
-                  className={`btn btn-sm ${selectedModelId === m.id ? 'btn-primary' : ''}`}
-                  style={{
-                    borderColor: selectedModelId === m.id ? undefined : m.color,
-                  }}
-                  onClick={() => setSelectedModelId(selectedModelId === m.id ? 'all' : m.id)}
-                >
-                  <span
-                    style={{
-                      width: '8px',
-                      height: '8px',
-                      borderRadius: '50%',
-                      background: m.color,
-                      display: 'inline-block',
-                    }}
-                  />
-                  {m.shortName}
-                  {isHighlighted && (
-                    <span
-                      style={{
-                        fontSize: '0.68rem',
-                        padding: '0.05rem 0.35rem',
-                        borderRadius: '3px',
-                        background: 'rgba(255,255,255,0.14)',
-                      }}
-                    >
-                      En ronda
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-
-          <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
-            {highlightedOptions && highlightedOptions.length > 0 && (
+        {/* Barra de filtros rápidos (multiselección para comparar lado a lado) */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: '0.5rem',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
               <button
                 type="button"
-                id="filter-round-options-btn"
-                className={`btn btn-sm ${filterOnlyRoundOptions ? 'btn-emerald' : ''}`}
-                onClick={() => setFilterOnlyRoundOptions(!filterOnlyRoundOptions)}
+                id="guide-filter-all-btn"
+                className={`btn btn-sm ${
+                  selectedModelIds.length === 0 && !filterOnlyRoundOptions ? 'btn-primary' : ''
+                }`}
+                onClick={() => {
+                  setSelectedModelIds([]);
+                  setFilterOnlyRoundOptions(false);
+                }}
               >
-                {filterOnlyRoundOptions
-                  ? `Viendo solo los ${highlightedOptions.length} de esta ronda`
-                  : `Filtrar los ${highlightedOptions.length} de esta ronda`}
+                Todos ({models.length})
               </button>
-            )}
-            <input
-              type="search"
-              id="guide-search-input"
-              className="text-input"
-              placeholder="Buscar criterio, artefacto o síntoma..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              style={{ width: '220px', padding: '0.42rem 0.75rem', fontSize: '0.84rem' }}
-            />
+              {models.map((m) => {
+                const isSelected = selectedModelIds.includes(m.id);
+                const isHighlighted = highlightedOptions?.includes(m.id);
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    id={`guide-filter-model-${m.id}`}
+                    aria-pressed={isSelected}
+                    className={`btn btn-sm guide-filter-pill ${isSelected ? 'is-active' : ''}`}
+                    style={{
+                      borderColor: m.color,
+                      background: isSelected ? m.accentBg : undefined,
+                      color: isSelected ? 'var(--text-primary)' : undefined,
+                      boxShadow: isSelected ? `0 0 0 1px ${m.color}` : undefined,
+                    }}
+                    onClick={() => toggleModelFilter(m.id)}
+                  >
+                    <span
+                      style={{
+                        width: '8px',
+                        height: '8px',
+                        borderRadius: '50%',
+                        background: m.color,
+                        display: 'inline-block',
+                      }}
+                    />
+                    {isSelected && <span aria-hidden="true">✓</span>}
+                    {m.shortName}
+                    {isHighlighted && (
+                      <span
+                        style={{
+                          fontSize: '0.68rem',
+                          padding: '0.05rem 0.35rem',
+                          borderRadius: '3px',
+                          background: 'rgba(255,255,255,0.14)',
+                        }}
+                      >
+                        En ronda
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
+              {highlightedOptions && highlightedOptions.length > 0 && (
+                <button
+                  type="button"
+                  id="filter-round-options-btn"
+                  className={`btn btn-sm ${filterOnlyRoundOptions ? 'btn-emerald' : ''}`}
+                  onClick={() => {
+                    const next = !filterOnlyRoundOptions;
+                    setFilterOnlyRoundOptions(next);
+                    if (next) setSelectedModelIds([]);
+                  }}
+                >
+                  {filterOnlyRoundOptions
+                    ? `Viendo solo los ${highlightedOptions.length} de esta ronda`
+                    : `Filtrar los ${highlightedOptions.length} de esta ronda`}
+                </button>
+              )}
+              <input
+                type="search"
+                id="guide-search-input"
+                className="text-input"
+                placeholder="Buscar criterio, artefacto o síntoma..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                style={{ width: '220px', padding: '0.42rem 0.75rem', fontSize: '0.84rem' }}
+              />
+            </div>
+          </div>
+
+          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+            {selectedModelIds.length > 0
+              ? `Comparando ${selectedModelIds.length} de ${models.length} modelos seleccionados. Haz clic de nuevo para quitar o pulsa «Todos» para restablecer.`
+              : displayMode === 'matrix'
+              ? 'Tip: selecciona 2 o 3 modelos arriba para compararlos lado a lado sin desplazamiento horizontal.'
+              : 'Tip: puedes seleccionar varios modelos a la vez para comparar sus fichas o abrir la tabla comparativa.'}
           </div>
         </div>
       </div>
@@ -436,6 +618,8 @@ export const GuideView: React.FC<GuideViewProps> = ({
                       >
                         {m.roleLayer === 'contenedor-gestion'
                           ? 'Marco de gestión / ciclo de vida'
+                          : m.roleLayer === 'proceso-agil'
+                          ? 'Proceso ágil / prototipado iterativo (CCAF)'
                           : 'Motor de arquitectura pedagógica'}
                       </span>
                       {isRoundOption && (
@@ -589,46 +773,51 @@ export const GuideView: React.FC<GuideViewProps> = ({
                       </div>
                     </div>
 
-                    {/* Pertinencia de contexto */}
+                    {/* Recomendación por sector */}
                     <div
                       style={{
-                        fontSize: '0.82rem',
-                        color: 'var(--text-secondary)',
-                        display: 'flex',
-                        flexWrap: 'wrap',
-                        gap: '0.75rem',
-                        paddingTop: '0.4rem',
+                        paddingTop: '0.6rem',
                         borderTop: '1px solid var(--border-subtle)',
                       }}
                     >
-                      <span>
-                        <strong>Académico:</strong> {m.contextFit.academic}
-                      </span>
-                      <span>
-                        <strong>Corporativo:</strong> {m.contextFit.corporate}
-                      </span>
-                      <span>
-                        <strong>Ideal para:</strong> {m.contextFit.bestFor}
-                      </span>
+                      <span className="brief-section-label">Recomendación por sector</span>
+                      <div className="guide-sector-list">
+                        <div>
+                          <strong>Académico:</strong> {m.contextFit.academic}
+                        </div>
+                        <div>
+                          <strong>Corporativo:</strong> {m.contextFit.corporate}
+                        </div>
+                        <div>
+                          <strong>Ideal para:</strong> {m.contextFit.bestFor}
+                        </div>
+                      </div>
                     </div>
 
-                    {/* Nota de autor y cita verificada */}
-                    <div className="author-citation-box">
-                      <div style={{ fontWeight: 600, color: 'var(--text-primary)', marginBottom: '0.2rem' }}>
-                        Nota de autor ({m.sources[0]?.citation}):
+                    {/* Notas de autor */}
+                    <div
+                      style={{
+                        paddingTop: '0.6rem',
+                        borderTop: '1px solid var(--border-subtle)',
+                      }}
+                    >
+                      <span className="brief-section-label">Notas de autor</span>
+                      <div className="author-citation-box">
+                        {m.sources[0] && (
+                          <div style={{ fontWeight: 600, color: 'var(--text-primary)', marginBottom: '0.3rem' }}>
+                            {m.sources[0].citation}{' '}
+                            <span style={{ fontWeight: 400, color: 'var(--text-secondary)' }}>
+                              — {m.sources[0].work}
+                            </span>
+                          </div>
+                        )}
+                        <div>{m.authorNote}</div>
+                        {m.sources[0]?.verbatimQuote && (
+                          <blockquote className="guide-quote-block">
+                            «{m.sources[0].verbatimQuote}»
+                          </blockquote>
+                        )}
                       </div>
-                      <div>{m.authorNote}</div>
-                      {m.sources[0]?.verbatimQuote && (
-                        <div
-                          style={{
-                            marginTop: '0.35rem',
-                            fontStyle: 'italic',
-                            color: 'var(--text-muted)',
-                          }}
-                        >
-                          «{m.sources[0].verbatimQuote}» — {m.sources[0].work}
-                        </div>
-                      )}
                     </div>
                   </div>
                 </details>
@@ -638,10 +827,35 @@ export const GuideView: React.FC<GuideViewProps> = ({
         </div>
       )}
 
-      {/* Vista 2: Matriz comparativa completa y sintetizada con controles de navegación */}
-      {displayMode === 'matrix' && (
+      {filteredModels.length === 0 && (
+        <div
+          className="surface-card"
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: '0.75rem',
+          }}
+        >
+          <div>
+            <strong>No hay modelos que coincidan con la búsqueda o filtros activos.</strong>
+            <div style={{ fontSize: '0.84rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>
+              Restablece los filtros para volver a ver los {models.length} modelos del Vademécum.
+            </div>
+          </div>
+          {hasActiveFilters && (
+            <button type="button" className="btn btn-sm btn-primary" onClick={resetAllFilters}>
+              Limpiar filtros
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Vista 2: Matriz comparativa sin doble scroll vertical y con cabecera flotante sincronizada */}
+      {displayMode === 'matrix' && filteredModels.length > 0 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
-          {/* Barra de navegación lateral de la tabla */}
+          {/* Barra de navegación lateral y modo de lectura */}
           <div
             className="surface-card"
             style={{
@@ -653,27 +867,35 @@ export const GuideView: React.FC<GuideViewProps> = ({
               gap: '0.75rem',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-              <span style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>
-                Navegación horizontal:
-              </span>
-              <button
-                type="button"
-                className="btn btn-sm"
-                onClick={() => scrollTable('left')}
-                title="Desplazar columnas hacia la izquierda"
-              >
-                ◀ Desplazar izquierda
-              </button>
-              <button
-                type="button"
-                className="btn btn-sm"
-                onClick={() => scrollTable('right')}
-                title="Desplazar columnas hacia la derecha"
-              >
-                Desplazar derecha ▶
-              </button>
-            </div>
+            {scrollInfo.hasOverflow ? (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                <span style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>
+                  Navegación horizontal:
+                </span>
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  disabled={!scrollInfo.canLeft}
+                  onClick={() => scrollTable('left')}
+                  title="Desplazar columnas hacia la izquierda"
+                >
+                  ◀ Desplazar izquierda
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  disabled={!scrollInfo.canRight}
+                  onClick={() => scrollTable('right')}
+                  title="Desplazar columnas hacia la derecha"
+                >
+                  Desplazar derecha ▶
+                </button>
+              </div>
+            ) : (
+              <div style={{ fontSize: '0.82rem', color: '#6ee7b7' }}>
+                ✓ Todas las columnas visibles sin desplazamiento horizontal
+              </div>
+            )}
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>Modo de lectura:</span>
@@ -694,136 +916,228 @@ export const GuideView: React.FC<GuideViewProps> = ({
             </div>
           </div>
 
-          {/* Contenedor de la tabla con cabecera y primera columna sticky */}
-          <div className="matrix-table-wrap" ref={tableContainerRef}>
-            <table className="matrix-table">
-              <thead>
-                <tr>
-                  <th className="sticky-corner-th">Criterio</th>
-                  {filteredModels.map((m) => (
-                    <th key={m.id} style={{ borderTop: `3px solid ${m.color}`, minWidth: '220px' }}>
-                      <div style={{ fontSize: '0.95rem' }}>{m.shortName}</div>
-                      <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', fontWeight: 500 }}>
-                        {m.author}
-                      </div>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {MATRIX_CRITERIA.map((row) => (
-                  <tr key={row.key}>
-                    <td className="criterion-col">{row.label}</td>
-                    {filteredModels.map((m) => {
-                      const syn = SYNTHESIZED_MATRIX[m.id];
-
-                      if (row.key === 'essence') {
-                        return (
-                          <td key={m.id}>
-                            {useSynthesizedMatrix ? (
-                              <div style={{ fontWeight: 500 }}>{syn?.essence || m.essence}</div>
-                            ) : (
-                              m.essence
+          {/* Envoltorio con cabecera flotante sincronizada + tabla sin scroll vertical propio */}
+          <div className="matrix-shell">
+            {colWidths.length === filteredModels.length + 1 && (
+              <div className="matrix-sticky-anchor" style={{ top: `${stickyTop}px` }}>
+                <div
+                  ref={floatingHeaderRef}
+                  aria-hidden="true"
+                  className={`matrix-floating-header ${showFloatingHeader ? 'is-visible' : ''}`}
+                >
+                  <table
+                    className="matrix-table"
+                    style={{
+                      width: tableTotalWidth ? `${tableTotalWidth}px` : '100%',
+                      tableLayout: 'fixed',
+                    }}
+                  >
+                    <thead>
+                      <tr>
+                        <th
+                          className="sticky-corner-th"
+                          style={{
+                            width: `${colWidths[0]}px`,
+                            minWidth: `${colWidths[0]}px`,
+                            maxWidth: `${colWidths[0]}px`,
+                          }}
+                        >
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.35rem' }}>
+                            <span>Criterio</span>
+                            {scrollInfo.hasOverflow && (
+                              <span style={{ display: 'inline-flex', gap: '0.2rem' }}>
+                                <button
+                                  type="button"
+                                  tabIndex={-1}
+                                  className="btn btn-sm"
+                                  disabled={!scrollInfo.canLeft}
+                                  onClick={() => scrollTable('left')}
+                                  style={{ padding: '0.12rem 0.35rem', fontSize: '0.7rem' }}
+                                  title="Desplazar izquierda"
+                                >
+                                  ◀
+                                </button>
+                                <button
+                                  type="button"
+                                  tabIndex={-1}
+                                  className="btn btn-sm"
+                                  disabled={!scrollInfo.canRight}
+                                  onClick={() => scrollTable('right')}
+                                  style={{ padding: '0.12rem 0.35rem', fontSize: '0.7rem' }}
+                                  title="Desplazar derecha"
+                                >
+                                  ▶
+                                </button>
+                              </span>
                             )}
-                          </td>
-                        );
-                      }
-
-                      if (row.key === 'metaphor') {
-                        return (
-                          <td key={m.id}>
-                            {useSynthesizedMatrix ? syn?.metaphor || m.metaphor : m.metaphor}
-                          </td>
-                        );
-                      }
-
-                      if (row.key === 'mindset') {
-                        return (
-                          <td key={m.id}>
-                            {useSynthesizedMatrix ? syn?.mindset || m.mindset : m.mindset}
-                          </td>
-                        );
-                      }
-
-                      if (row.key === 'phases') {
-                        const phaseList = useSynthesizedMatrix && syn ? syn.phases : m.phases;
-                        return (
-                          <td key={m.id}>
-                            <ol style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.82rem' }}>
-                              {phaseList.map((p, i) => (
-                                <li key={i} style={{ marginBottom: '0.2rem' }}>{p}</li>
-                              ))}
-                            </ol>
-                          </td>
-                        );
-                      }
-
-                      if (row.key === 'useWhen') {
-                        const useList = useSynthesizedMatrix && syn ? syn.useWhen : m.useWhen;
-                        return (
-                          <td key={m.id}>
-                            <ul style={{ margin: 0, paddingLeft: '1rem', fontSize: '0.82rem' }}>
-                              {useList.map((u, i) => (
-                                <li key={i} style={{ marginBottom: '0.2rem' }}>{u}</li>
-                              ))}
-                            </ul>
-                          </td>
-                        );
-                      }
-
-                      if (row.key === 'avoidWhen') {
-                        const avoidList = useSynthesizedMatrix && syn ? syn.avoidWhen : m.avoidWhen;
-                        return (
-                          <td key={m.id}>
-                            <ul style={{ margin: 0, paddingLeft: '1rem', fontSize: '0.82rem' }}>
-                              {avoidList.map((w, i) => (
-                                <li key={i} style={{ marginBottom: '0.2rem' }}>{w}</li>
-                              ))}
-                            </ul>
-                          </td>
-                        );
-                      }
-
-                      if (row.key === 'contextFit') {
-                        if (useSynthesizedMatrix && syn) {
+                          </div>
+                        </th>
+                        {filteredModels.map((m, idx) => {
+                          const w = colWidths[idx + 1];
                           return (
-                            <td key={m.id} style={{ fontSize: '0.83rem', fontWeight: 500 }}>
-                              {syn.contextFit}
+                            <th
+                              key={m.id}
+                              style={{
+                                borderTop: `3px solid ${m.color}`,
+                                width: `${w}px`,
+                                minWidth: `${w}px`,
+                                maxWidth: `${w}px`,
+                              }}
+                            >
+                              <div style={{ fontSize: '0.95rem' }}>{m.shortName}</div>
+                              <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', fontWeight: 500 }}>
+                                {m.author}
+                              </div>
+                            </th>
+                          );
+                        })}
+                      </tr>
+                    </thead>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            <div
+              className="matrix-table-wrap"
+              ref={tableContainerRef}
+              onScroll={syncHorizontalState}
+            >
+              <table className="matrix-table" ref={tableRef}>
+                <thead ref={theadRef}>
+                  <tr>
+                    <th className="sticky-corner-th">Criterio</th>
+                    {filteredModels.map((m) => (
+                      <th
+                        key={m.id}
+                        style={{
+                          borderTop: `3px solid ${m.color}`,
+                          minWidth: filteredModels.length <= 3 ? '200px' : '220px',
+                        }}
+                      >
+                        <div style={{ fontSize: '0.95rem' }}>{m.shortName}</div>
+                        <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', fontWeight: 500 }}>
+                          {m.author}
+                        </div>
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {MATRIX_CRITERIA.map((row) => (
+                    <tr key={row.key}>
+                      <td className="criterion-col">{row.label}</td>
+                      {filteredModels.map((m) => {
+                        const syn = SYNTHESIZED_MATRIX[m.id];
+
+                        if (row.key === 'essence') {
+                          return (
+                            <td key={m.id}>
+                              {useSynthesizedMatrix ? (
+                                <div style={{ fontWeight: 500 }}>{syn?.essence || m.essence}</div>
+                              ) : (
+                                m.essence
+                              )}
                             </td>
                           );
                         }
+
+                        if (row.key === 'metaphor') {
+                          return (
+                            <td key={m.id}>
+                              {useSynthesizedMatrix ? syn?.metaphor || m.metaphor : m.metaphor}
+                            </td>
+                          );
+                        }
+
+                        if (row.key === 'mindset') {
+                          return (
+                            <td key={m.id}>
+                              {useSynthesizedMatrix ? syn?.mindset || m.mindset : m.mindset}
+                            </td>
+                          );
+                        }
+
+                        if (row.key === 'phases') {
+                          const phaseList = useSynthesizedMatrix && syn ? syn.phases : m.phases;
+                          return (
+                            <td key={m.id}>
+                              <ol style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.82rem' }}>
+                                {phaseList.map((p, i) => (
+                                  <li key={i} style={{ marginBottom: '0.2rem' }}>{p}</li>
+                                ))}
+                              </ol>
+                            </td>
+                          );
+                        }
+
+                        if (row.key === 'useWhen') {
+                          const useList = useSynthesizedMatrix && syn ? syn.useWhen : m.useWhen;
+                          return (
+                            <td key={m.id}>
+                              <ul style={{ margin: 0, paddingLeft: '1rem', fontSize: '0.82rem' }}>
+                                {useList.map((u, i) => (
+                                  <li key={i} style={{ marginBottom: '0.2rem' }}>{u}</li>
+                                ))}
+                              </ul>
+                            </td>
+                          );
+                        }
+
+                        if (row.key === 'avoidWhen') {
+                          const avoidList = useSynthesizedMatrix && syn ? syn.avoidWhen : m.avoidWhen;
+                          return (
+                            <td key={m.id}>
+                              <ul style={{ margin: 0, paddingLeft: '1rem', fontSize: '0.82rem' }}>
+                                {avoidList.map((w, i) => (
+                                  <li key={i} style={{ marginBottom: '0.2rem' }}>{w}</li>
+                                ))}
+                              </ul>
+                            </td>
+                          );
+                        }
+
+                        if (row.key === 'contextFit') {
+                          if (useSynthesizedMatrix && syn) {
+                            return (
+                              <td key={m.id} style={{ fontSize: '0.83rem', fontWeight: 500 }}>
+                                {syn.contextFit}
+                              </td>
+                            );
+                          }
+                          return (
+                            <td key={m.id}>
+                              <div>
+                                <strong>Académico:</strong> {m.contextFit.academic}
+                              </div>
+                              <div>
+                                <strong>Corporativo:</strong> {m.contextFit.corporate}
+                              </div>
+                              <div style={{ marginTop: '0.25rem' }}>
+                                <strong>Mejor para:</strong> {m.contextFit.bestFor}
+                              </div>
+                            </td>
+                          );
+                        }
+
                         return (
                           <td key={m.id}>
-                            <div>
-                              <strong>Académico:</strong> {m.contextFit.academic}
-                            </div>
-                            <div>
-                              <strong>Corporativo:</strong> {m.contextFit.corporate}
-                            </div>
-                            <div style={{ marginTop: '0.25rem' }}>
-                              <strong>Mejor para:</strong> {m.contextFit.bestFor}
-                            </div>
+                            {useSynthesizedMatrix && syn ? (
+                              <strong style={{ color: m.color }}>{syn.outputArtifact}</strong>
+                            ) : (
+                              <>
+                                <strong style={{ color: m.color }}>{m.outputArtifact.name}:</strong>{' '}
+                                {m.outputArtifact.description}
+                              </>
+                            )}
                           </td>
                         );
-                      }
-
-                      return (
-                        <td key={m.id}>
-                          {useSynthesizedMatrix && syn ? (
-                            <strong style={{ color: m.color }}>{syn.outputArtifact}</strong>
-                          ) : (
-                            <>
-                              <strong style={{ color: m.color }}>{m.outputArtifact.name}:</strong>{' '}
-                              {m.outputArtifact.description}
-                            </>
-                          )}
-                        </td>
-                      );
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}

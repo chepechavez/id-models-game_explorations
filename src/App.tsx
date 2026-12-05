@@ -65,7 +65,7 @@ const TopNavigation: React.FC<TopNavigationProps> = ({
             className="btn btn-sm"
             onClick={onOpenGuide}
           >
-            Vademécum (6 modelos)
+            Vademécum ({models.length} modelos)
           </button>
 
           {/* Modo práctica individual: oculto durante una partida en vivo para no distraer */}
@@ -139,6 +139,15 @@ export const AppContent: React.FC = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [guideModalOpen]);
 
+  useEffect(() => {
+    if (!guideModalOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [guideModalOpen]);
+
   return (
     <>
       <TopNavigation
@@ -187,7 +196,7 @@ export const AppContent: React.FC = () => {
               </button>
             </div>
             <div style={{ padding: '1.25rem' }}>
-              <GuideView models={models} compact={true} />
+              <GuideView models={models} compact={true} inModal={true} />
             </div>
           </div>
         </div>

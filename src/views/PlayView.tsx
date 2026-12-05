@@ -278,7 +278,7 @@ export const PlayView: React.FC<PlayViewProps> = ({ cases, models }) => {
               <p style={{ color: 'var(--text-secondary)' }}>
                 El docente iniciará la Ronda 1 en breve. Mientras tanto, puedes explorar el{' '}
                 <strong>Vademécum de modelos</strong> en la pestaña superior para revisar las fortalezas,
-                contraindicaciones y artefactos de salida de los 6 enfoques.
+                contraindicaciones y artefactos de salida de los {models.length} enfoques.
               </p>
               <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'center' }}>
                 <span className="badge mono-num">
@@ -619,7 +619,7 @@ export const PlayView: React.FC<PlayViewProps> = ({ cases, models }) => {
                 <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem' }}>
                   Observa en la pantalla compartida del docente el <strong>Podio final</strong> y el{' '}
                   <strong>Mapa de decisiones de la cohorte</strong> para discutir los patrones y
-                  contraindicaciones de los 6 modelos.
+                  contraindicaciones de los {models.length} modelos.
                 </p>
               </section>
 
@@ -640,8 +640,8 @@ export const PlayView: React.FC<PlayViewProps> = ({ cases, models }) => {
                   </h3>
                   <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', marginTop: '0.3rem' }}>
                     Continúa tu formación y consulta las fuentes primarias de los modelos (Cathy Moore,
-                    van Merriënboer, Robert Branch, Dick &amp; Carey, David Merrill y Wiggins &amp; McTighe)
-                    en el cuaderno interactivo de NotebookLM.
+                    Michael Allen &amp; Richard Sites, van Merriënboer, Robert Branch, Dick &amp; Carey,
+                    David Merrill y Wiggins &amp; McTighe) en el cuaderno interactivo de NotebookLM.
                   </p>
                 </div>
 

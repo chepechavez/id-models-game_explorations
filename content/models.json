@@ -57,6 +57,62 @@
     ]
   },
   {
+    "id": "sam",
+    "name": "SAM (Successive Approximation Model)",
+    "shortName": "SAM",
+    "author": "Michael W. Allen & Richard H. Sites",
+    "year": "2012 / 2014",
+    "roleLayer": "proceso-agil",
+    "color": "#d946ef",
+    "accentBg": "rgba(217, 70, 239, 0.14)",
+    "essence": "Modelo ágil de aproximaciones sucesivas que reemplaza la parálisis por análisis y los guiones congelados por prototipos funcionales rápidos y desechables desde el arranque (Savvy Start), iterando en pasos cortos hacia experiencias significativas, memorables y motivadoras (CCAF).",
+    "metaphor": "Bocetar con piezas móviles en un taller en vivo: en lugar de redactar planos extensos que cada área interpreta distinto, construyes rápido tres aproximaciones desechables para preguntar '¿por qué NO deberíamos hacerlo así?' y evolucionar el prototipo hasta la versión Gold.",
+    "phases": [
+      "SAM1 (proyectos acotados / equipo único sin programación a medida): Bucle continuo Evaluate ⇄ Design ⇄ Develop en al menos 3 iteraciones rápidas donde el prototipo evoluciona directamente hasta el producto final.",
+      "SAM2 Fase 1 — Preparación (Preparation): Recolección ágil de antecedentes (Information Gathering sin parálisis analítica) y taller intensivo Savvy Start (1 a 3 días con financiador, supervisor, SME, diseñador y aprendices reales/recientes creando 3 prototipos desechables).",
+      "SAM2 Fase 2 — Diseño Iterativo (Iterative Design): Planificación pos-Savvy Start (matriz de prioridades Threshold / Target / Future / Epic) y Diseño Adicional en ciclos Design → Prototype → Review respetando 'amplitud antes que profundidad' (máximo 3 iteraciones por tipo de contenido).",
+      "SAM2 Fase 3 — Desarrollo Iterativo (Iterative Development): Validación técnica y pedagógica con Design Proof (en herramientas y LMS finales) y rejillas CCAF (Contexto, Desafío, Actividad y Consecuencias antes que juicios), avanzando en entregas Alpha → Beta (probada con aprendices reales) → Gold."
+    ],
+    "mindset": "Prototipador ágil colaborativo: asume que ningún diseño es perfecto al primer intento, prefiere 'adivinar rápido y corregir evaluando prototipos vivos' antes que redactar especificaciones ambiguas, y desecha sin apego las primeras ideas para descubrir mejores experiencias interactivas (CCAF).",
+    "strengths": [
+      "Elimina la parálisis por análisis, las interpretaciones ambiguas de guiones/storyboards escritos y el bloqueo tardío de aprobaciones (sign-off paralysis).",
+      "Alinea desde el día 1 a patrocinadores, expertos temáticos, supervisores y aprendices reales en el Savvy Start, evitando el formato pasivo 'explicar y evaluar' (tell-and-test).",
+      "Escala de SAM1 a SAM2 mediante Design Proof en el entorno real de producción y entregas progresivas (Alpha → Beta con usuarios → Gold) manteniendo siempre software funcional usable."
+    ],
+    "weaknesses": [
+      "Riesgo crítico n.º 1: violar la regla de 'amplitud antes que profundidad' (breadth before depth) al pulir en exceso un módulo inicial dejando inconcluso el resto del curso.",
+      "Riesgo de ciclado perpetuo (perpetual cycling) si el equipo no corta las iteraciones con la regla de ~3 prototipos y una matriz de prioridades (Threshold / Target / Future).",
+      "Fracasa si los decisores reales delegan su presencia en el Savvy Start conservando poder de veto tardío, o si el contrato legal exige alcance cerrado e inmutable en cascada."
+    ],
+    "useWhen": [
+      "Los proyectos se traban por documentos de diseño ambiguos que cada área interpreta distinto, aprobaciones tardías o expertos temáticos con visiones enfrentadas.",
+      "Es viable reunir a decisores, expertos y aprendices en un taller intensivo inicial para iterar prototipos funcionales rápidos antes de escribir el contenido definitivo.",
+      "Se requiere probar tempranamente la viabilidad de diseño, medios y plataforma (Design Proof) cuando la producción corre a cargo de programadores o proveedores externos (SAM2), o iterar en equipo pequeño (SAM1)."
+    ],
+    "avoidWhen": [
+      "Una licitación pública o autoridad regulatoria prohíbe evolucionar el alcance y exige 5 entregables contractuales rígidos con diagnóstico psicométrico previo o evaluación en 3 niveles institucionales.",
+      "Se requiere delimitar matemáticamente conductas de entrada (Entry Skills Line) y diagnosticar subhabilidades subordinadas con pruebas referidas a criterio antes de construir materiales.",
+      "El encargo corresponde a un programa universitario semestral centrado en preguntas esenciales abiertas o a competencias complejas (>100 horas) que demandan arquitectura cognitiva de tareas completas y automatización de partes."
+    ],
+    "contextFit": {
+      "academic": "Media-Alta (útil para diseñar módulos digitales interactivos o simulaciones universitarias con equipos ágiles, aunque no sustituye el diseño curricular macro de asignaturas).",
+      "corporate": "Muy Alta (diseñado por Allen Interactions para capacitación corporativa interactiva, simulaciones CCAF y proyectos con programación o autoría rápida).",
+      "bestFor": "E-learning interactivo centrado en desempeño, proyectos destrabados con múltiples expertos/stakeholders, prototipado rápido (SAM1) y producción multimedia escalable o tercerizada (SAM2)."
+    },
+    "outputArtifact": {
+      "name": "Prototipos Desechables (Savvy Start) + Design Proof + Rejillas CCAF + Entregas Alpha / Beta / Gold",
+      "description": "Bosquejos y prototipos rápidos de al menos 3 alternativas en el Savvy Start, Project Plan con matriz de prioridades, demostración funcional en herramienta final (Design Proof), rejillas de contenido CCAF (Contexto, Desafío, Actividad, Feedback) y versiones evolutivas Alpha, Beta y Gold."
+    },
+    "authorNote": "En Leaving ADDIE for SAM (2012, pp. 37, 73, 98, 122), Allen y Sites enfatizan que SAM es un modelo de proceso ágil —no una receta automática de diseño—, por lo que acoplan sus iteraciones al marco CCAF y advierten que desechar ideas tempranas es progreso y que el mayor peligro es profundizar antes de cubrir la amplitud total.",
+    "sources": [
+      {
+        "citation": "Allen & Sites (2012, pp. 6–7, 16, 26–28, 33, 39–48, 73, 98, 122); Allen (2014, pp. 8–17)",
+        "work": "Leaving ADDIE for SAM: An Agile Model for Developing the Best Learning Experiences. ASTD Press.",
+        "verbatimQuote": "We need to use our knowledge to formulate our best guess, our first ‘approximation’ of an ideal design, and then find ways to evaluate it... Early ideas and prototypes are not expected to endure, but rather be replaced by the better ideas and designs they engender. Throwing out early ideas is a step of progress, not failure."
+      }
+    ]
+  },
+  {
     "id": "4c-id",
     "name": "4C-ID (Four-Component Instructional Design)",
     "shortName": "4C-ID",

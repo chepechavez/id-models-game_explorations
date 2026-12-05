@@ -1,6 +1,6 @@
 # Protocolo de Validación y Consulta Obligatoria — Cuaderno «Experto en modelos de diseño instruccional»
 
-Este documento estructura el protocolo de validación de la matriz (`content/models.json`) y de los 18 casos (`content/cases.json`) frente a las fuentes primarias de los autores originales que integran el cuaderno **«Experto en modelos de diseño instruccional»**:
+Este documento estructura el protocolo de validación de la matriz (`content/models.json`) y de los 21 casos (`content/cases.json`) frente a las fuentes primarias de los autores originales que integran el cuaderno **«Experto en modelos de diseño instruccional»**:
 
 1. **Action Mapping**: Moore, C. (2017). *Map It: The hands-on guide to strategic training design*. Montesa Press.
 2. **4C-ID**:
@@ -18,6 +18,9 @@ Este documento estructura el protocolo de validación de la matriz (`content/mod
    - Wiggins, G., & McTighe, J. (2005). *Understanding by Design* (Expanded 2nd ed.). ASCD.
    - Wiggins, G., & McTighe, J. (2011). *The Understanding by Design Guide to Creating High-Quality Units*. ASCD.
    - McTighe, J., & Wiggins, G. (2012). *The Understanding by Design Framework*. ASCD White Paper.
+7. **SAM (Successive Approximation Model)**:
+   - Allen, M. W., & Sites, R. H. (2012). *Leaving ADDIE for SAM: An Agile Model for Developing the Best Learning Experiences*. Alexandria, VA: ASTD Press (ISBN 978-1-56286-711-9).
+   - Allen, M. W. (2014 / reed. 2020). *Leaving ADDIE for SAM: Moving Beyond Content-Centered Design* (Reimpresión de *ASTD Handbook*, 2.ª ed., Allen Interactions).
 
 ---
 
@@ -85,5 +88,15 @@ Según Wiggins y McTighe (2005, 2011, 2012) en "Understanding by Design":
 1. ¿Cuáles son los "Pecados Gemelos" (Twin Sins) del diseño tradicional ("activity-oriented / hands-on without being minds-on" y "coverage / teaching by mentioning it")?
 2. ¿Qué significa el lema "Think like an assessor, not a teacher" y la analogía judicial en la Etapa 2?
 3. ¿Cuáles son las 6 Facetas de la Comprensión y por qué los autores desaconsejan aplicar UbD a lecciones aisladas de una sola sesión?
+Incluye citas textuales y páginas.
+```
+
+### A7. SAM — Successive Approximation Model (Michael W. Allen & Richard H. Sites, 2012; Allen, 2014)
+```text
+Según Michael W. Allen y Richard H. Sites (2012) en "Leaving ADDIE for SAM" y Allen (2014) en el capítulo del ASTD Handbook:
+1. ¿Qué diferencias operativas separan a SAM1 (bucle Evaluate-Design-Develop en equipo pequeño) de SAM2 (3 fases: Preparation con Savvy Start, Iterative Design e Iterative Development con Design Proof, Alpha, Beta y Gold)?
+2. ¿Cómo operan las 4 mecánicas distintivas del Savvy Start (análisis previo mínimo/"adivinar para avanzar", preguntar "¿por qué no deberíamos hacer esto?", diseñar hacia atrás y regla de 3 prototipos desechables) y las prioridades Threshold / Target / Future / Epic?
+3. ¿Por qué aclaran en el Capítulo 4 (p. 37) que SAM es un modelo de proceso —y no una receta automática de diseño— y cómo lo acoplan con las 3 Ms y CCAF (Context, Challenge, Activity, Feedback con consecuencias antes que juicios)?
+4. ¿Cuáles son las vulnerabilidades críticas de SAM: violar "breadth before depth", el ciclado perpetuo ("perpetual cycling") y la delegación con veto tardío de los decisores?
 Incluye citas textuales y páginas.
 ```

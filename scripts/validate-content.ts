@@ -13,6 +13,7 @@ const CASES_PATH = path.join(ROOT, 'content', 'cases.json');
 
 const EXPECTED_MODELS: ModelId[] = [
   'action-mapping',
+  'sam',
   '4c-id',
   'addie',
   'dick-carey',
@@ -24,6 +25,25 @@ const EXPECTED_MODELS: ModelId[] = [
 const FORBIDDEN_BRIEF_PHRASES = [
   'action mapping',
   'cathy moore',
+  'modelo sam',
+  'sam1',
+  'sam2',
+  'successive approximation',
+  'aproximaciones sucesivas',
+  'aproximación sucesiva',
+  'michael allen',
+  'richard sites',
+  'allen interactions',
+  'savvy start',
+  'design proof',
+  'ccaf',
+  'alpha, beta',
+  'alfa, beta',
+  'versión gold',
+  'entrega gold',
+  'three ms',
+  'breadth before depth',
+  'perpetual cycling',
   '4c-id',
   '4c/id',
   'merriënboer',
@@ -76,7 +96,7 @@ function main() {
   const models: ModelGuideItem[] = JSON.parse(fs.readFileSync(MODELS_PATH, 'utf8'));
   const cases: CaseItem[] = JSON.parse(fs.readFileSync(CASES_PATH, 'utf8'));
 
-  // 1. Validar los 6 modelos
+  // 1. Validar los 7 modelos
   const modelIds = new Set(models.map((m) => m.id));
   for (const expectedId of EXPECTED_MODELS) {
     if (!modelIds.has(expectedId)) {
@@ -96,9 +116,9 @@ function main() {
     }
   }
 
-  // 2. Validar cobertura 3 casos x 6 modelos = 18 casos
-  if (cases.length !== 18) {
-    errors.push(`Se esperaban exactamente 18 casos y se encontraron ${cases.length}.`);
+  // 2. Validar cobertura 3 casos x 7 modelos = 21 casos
+  if (cases.length !== 21) {
+    errors.push(`Se esperaban exactamente 21 casos y se encontraron ${cases.length}.`);
   }
 
   const seenIds = new Set<string>();
@@ -189,8 +209,8 @@ function main() {
     }
   }
 
-  // 4. Validar secuencias de 6, 12 y 18 rondas
-  for (const count of [6, 12, 18] as const) {
+  // 4. Validar secuencias de 6, 12, 18 y 21 rondas
+  for (const count of [6, 12, 18, 21] as const) {
     try {
       const seq = buildSessionSequence(cases, count);
       if (seq.length !== count) {
@@ -214,12 +234,12 @@ function main() {
   console.log(`✅ Validación exitosa: ${models.length} modelos y ${cases.length} casos verificados.`);
   console.log(`   • Cobertura: 3 casos por modelo (Niveles 1, 2 y 3 completos).`);
   console.log(`   • Filtro anti-Ctrl+F: 0 tecnicismos delatores en los briefs.`);
-  console.log(`   • Secuencias de 6, 12 y 18 rondas verificadas con progresión ascendente de niveles (N1: 2, N2: 3, N3: 4 opciones).`);
+  console.log(`   • Secuencias de 6, 12, 18 y 21 rondas verificadas con progresión ascendente de niveles (N1: 2, N2: 3, N3: 4 opciones).`);
   if (warnings.length > 0) {
     console.warn(`⚠️  Advertencias (${warnings.length}):`);
     for (const w of warnings) console.warn(`   - ${w}`);
   } else {
-    console.log(`   • Todos los 18 casos cuentan con cita verificada de las fuentes primarias de los autores.`);
+    console.log(`   • Todos los ${cases.length} casos cuentan con cita verificada de las fuentes primarias de los autores.`);
   }
 }
 

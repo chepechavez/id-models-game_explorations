@@ -1,4 +1,11 @@
+import fs from 'node:fs';
 import { defineConfig } from '@playwright/test';
+
+const executablePath = [
+  '/usr/bin/chromium',
+  '/usr/bin/chromium-browser',
+  '/usr/bin/google-chrome',
+].find((p) => fs.existsSync(p));
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -10,7 +17,7 @@ export default defineConfig({
     headless: true,
     viewport: { width: 1440, height: 900 },
     launchOptions: {
-      executablePath: '/usr/bin/chromium',
+      ...(executablePath ? { executablePath } : {}),
       args: ['--no-sandbox', '--disable-setuid-sandbox'],
     },
   },

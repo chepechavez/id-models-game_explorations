@@ -11,6 +11,7 @@ interface HostSetupViewProps {
 
 const MODEL_LABELS: Record<ModelId, { name: string; author: string; color: string }> = {
   'action-mapping': { name: 'Action Mapping', author: 'Cathy Moore', color: '#10b981' },
+  sam: { name: 'SAM (Successive Approximation)', author: 'Allen & Sites', color: '#d946ef' },
   '4c-id': { name: '4C-ID', author: 'van Merriënboer & Kirschner', color: '#f59e0b' },
   addie: { name: 'ADDIE', author: 'Branch', color: '#0ea5e9' },
   'dick-carey': { name: 'Dick & Carey', author: 'Dick, Carey & Carey', color: '#14b8a6' },
@@ -169,10 +170,10 @@ export const HostSetupView: React.FC<HostSetupViewProps> = ({ cases }) => {
                     duration: '~75 – 90 min con debate',
                   },
                   {
-                    count: 18 as SessionRoundCount,
-                    title: '18 rondas (Banco completo)',
-                    subtitle: '6 casos por nivel (experiencia profunda)',
-                    duration: '~110 – 130 min (o 2 sesiones)',
+                    count: 21 as SessionRoundCount,
+                    title: '21 rondas (Banco completo)',
+                    subtitle: '7 casos por nivel (los 7 modelos completos)',
+                    duration: '~125 – 150 min (o 2 sesiones)',
                   },
                 ] as const
               ).map((opt) => {

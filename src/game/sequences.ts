@@ -2,6 +2,7 @@ import { CaseItem, ModelId, SessionRoundCount } from '../types';
 
 export const ALL_MODELS: ModelId[] = [
   'action-mapping',
+  'sam',
   'backward-design',
   'dick-carey',
   '4c-id',
@@ -22,7 +23,7 @@ export function shuffleArray<T>(items: T[]): T[] {
 }
 
 /**
- * Construye una secuencia balanceada y aleatorizada de 6, 12 o 18 rondas:
+ * Construye una secuencia balanceada y aleatorizada de 6, 12, 18 o 21 rondas:
  * - Respeta la progresión pedagógica ascendente:
  *   Nivel 1 (2 opciones) -> Nivel 2 (3 opciones) -> Nivel 3 (4 opciones).
  * - Permite repetir modelos entre rondas consecutivas según preferencia del docente.

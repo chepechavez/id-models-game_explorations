@@ -68,11 +68,11 @@ describe('roomCode utilities', () => {
   });
 });
 
-describe('buildSessionSequence (6, 12 y 18 rondas)', () => {
+describe('buildSessionSequence (6, 12, 18 y 21 rondas)', () => {
   const cases = casesData as unknown as CaseItem[];
 
   it('arma secuencias válidas respetando la progresión de niveles 1 -> 2 -> 3', () => {
-    for (const count of [6, 12, 18] as const) {
+    for (const count of [6, 12, 18, 21] as const) {
       const seq = buildSessionSequence(cases, count);
       expect(seq).toHaveLength(count);
       const mapped = seq.map((id) => cases.find((c) => c.id === id)!);
@@ -83,7 +83,7 @@ describe('buildSessionSequence (6, 12 y 18 rondas)', () => {
     }
   });
 
-  it('respeta el subconjunto de modelos seleccionados por el docente', () => {
+  it('respeta el subconjunto de modelos seleccionados por el docente (incluyendo SAM)', () => {
     const selected = ['action-mapping', 'addie'] as const;
     const seq = buildSessionSequence(cases, 6, [...selected]);
     expect(seq).toHaveLength(6);
@@ -91,5 +91,14 @@ describe('buildSessionSequence (6, 12 y 18 rondas)', () => {
     for (const item of mapped) {
       expect(['action-mapping', 'addie']).toContain(item.model);
     }
+
+    const samSelected = ['sam', 'addie'] as const;
+    const samSeq = buildSessionSequence(cases, 6, [...samSelected]);
+    expect(samSeq).toHaveLength(6);
+    const samMapped = samSeq.map((id) => cases.find((c) => c.id === id)!);
+    for (const item of samMapped) {
+      expect(['sam', 'addie']).toContain(item.model);
+    }
+    expect(samMapped.some((item) => item.model === 'sam')).toBe(true);
   });
 });

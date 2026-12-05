@@ -244,9 +244,9 @@ export const PracticeView: React.FC<PracticeViewProps> = ({ cases, models }) => 
                       subtitle: '4 casos por nivel con dificultad progresiva',
                     },
                     {
-                      count: 18 as SessionRoundCount,
-                      title: '18 casos (Banco completo)',
-                      subtitle: 'Todos los niveles y matices del banco de casos',
+                      count: 21 as SessionRoundCount,
+                      title: '21 casos (Banco completo)',
+                      subtitle: '7 casos por nivel (los 21 casos de los 7 modelos)',
                     },
                   ] as const
                 ).map((opt) => {
@@ -1005,8 +1005,8 @@ export const PracticeView: React.FC<PracticeViewProps> = ({ cases, models }) => 
                   </h3>
                   <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', marginTop: '0.3rem' }}>
                     Continúa tu formación y consulta las fuentes primarias de los modelos (Cathy Moore,
-                    van Merriënboer, Robert Branch, Dick &amp; Carey, David Merrill y Wiggins &amp; McTighe)
-                    en el cuaderno interactivo de NotebookLM.
+                    Michael Allen &amp; Richard Sites, van Merriënboer, Robert Branch, Dick &amp; Carey,
+                    David Merrill y Wiggins &amp; McTighe) en el cuaderno interactivo de NotebookLM.
                   </p>
                 </div>
 

@@ -92,3 +92,36 @@ Este documento conserva la trazabilidad de las citas textuales extraídas direct
   3. **Las 6 Facetas de la Comprensión y la unidad como foco mínimo (2012, pp. 1, 7):**
      > *"Six facets of understanding—the capacity to explain, interpret, apply, shift perspective, empathize, and self-assess—can serve as indicators of understanding."*
      > *"However, we do not recommend isolated lesson planning separate from unit planning. We have chosen the unit as a focus for design because the key elements of the UbD framework—understandings, essential questions, and transfer performance tasks—are too complex and multifaceted to be satisfactorily addressed within a single lesson."*
+
+---
+
+## 7. SAM (Successive Approximation Model) — Michael W. Allen & Richard H. Sites (2012), *Leaving ADDIE for SAM*; Michael W. Allen (2014/2020), *Moving Beyond Content-Centered Design*
+
+- **Casos validados:** `sam-1` (*Parálisis por guiones ambiguos y aprobaciones tardías en módulo de inducción*), `sam-2` (*Simulador bancario programado por proveedor externo bajo restricciones técnicas estrictas*), `sam-3` (*Cinco expertos enfrentados en diseño de simulador de negociación clínica compleja*).
+- **Fuentes auditadas en Google Drive (`Educación/`):**
+  - `Allen (2012). Leaving ADDIE for SAM.pdf` (217 págs. PDF; libro completo, ASTD Press, paginación impresa `pp. 1–202`, desfase `pág. PDF = pág. impresa + 15`).
+  - `Allen & Richard Sites_  Leaving ADDIE...pdf` (extracto exacto de las primeras 24 págs. PDF hasta Cap. 1, p. 9).
+  - `Allen (n.d.) White-Paper-Allen-Interactive...pdf` (reimpresión corporativa 2020 del capítulo en *ASTD Handbook*, 2.ª ed., 2014; 23 págs. PDF).
+  - `LeavingADDIEforSAM.pdf` (diapositivas del webinar oficial de lanzamiento de ASTD Press, 2012; 22 págs. PDF).
+- **Citas textuales verificadas:**
+  1. **Esencia de las aproximaciones sucesivas frente al modelo lineal (2012, Cap. 2, p. 16 [pág. PDF 31]):**
+     > *"We need to use our knowledge to formulate our best guess, our first ‘approximation’ of an ideal design, and then find ways to evaluate it. We need to take quicker, smaller steps so that we can receive the additional guidance of evaluation before we have spent all our project’s time and resources on only one guess."*
+  2. **Crítica a storyboards ambiguos, autocensura creativa y parálisis de aprobaciones en cascada (2012, Cap. 1, pp. 6–7 [págs. PDF 21–22]):**
+     > *"The requirement within these traditional processes to gain explicit approval drives training departments to create designs that are readily communicated through specification documents or storyboards, both of which are notorious for multiple interpretations, no matter how detailed they may be... Learning experiences with the greatest potential are particularly susceptible to being discarded because they can be difficult to describe clearly, require exploration before they can be evaluated, and are likely to result in extended discussion—all costly risks."*
+     > *"Nobody wants to sign off on the work until it’s done. When it’s done, people want to make changes. The most likely change: Add more content."*
+  3. **SAM como modelo de proceso y su acoplamiento nativo con CCAF (consecuencias antes que juicios) (2012, Cap. 3, pp. 26–28 [págs. PDF 41–43]; Cap. 4, p. 37 [pág. PDF 52]):**
+     > *"SAM is focused on process and is not a cookbook for instructional design. Instructional design can be difficult and often is. Knowledge of principles, experience, and talent are indispensable."*
+     > *"If we’re teaching our learners to do things, they need to be doing things while they are learning... In general, good instructional events offer consequences in the most realistic ways possible and put forth judgments only after it has become apparent that the learner needs direction."*
+  4. **Criterio de selección entre SAM1 y SAM2 (2012, Cap. 4, p. 33 [pág. PDF 48]; Cap. 5, p. 39 [pág. PDF 54]):**
+     > *"A basic iterative process shown in Figure 4-3 is a very simple, but valuable and powerful version of SAM. It is very effective and well suited to smaller projects, especially when 1) an individual works alone or a small team of individuals works in unison and 2) no specialized skills such as software programming or video production require involvement of others."*
+     > *"Projects with large amounts of content, e-learning projects developed through programming rather than with quicker authoring tools, and organizations that need to begin development production only after design has been completed (such as when development is contracted out), are examples of when SAM2 may be needed."*
+  5. **Savvy Start, prototipos desechables y regla de los tres prototipos (2012, Cap. 7, p. 73 [pág. PDF 88]; Cap. 8, p. 98 [pág. PDF 113]; Allen, 2014, págs. PDF 8, 10):**
+     > *"Throwing out early ideas is a step of progress, not failure."*
+     > *"In my work, I find it useful to make a pact with myself and others at the outset: No matter how much we like our first prototype, we will develop three—maybe more, but probably three and only three. Further, I like to restrict myself: In the second prototype, I will not reuse ideas incorporated in the first. I will try for something completely different."*
+     > *"Put forward a design proposal quickly and ask, ‘Why shouldn’t we do this?’ [...] Speed is more important than accuracy. Evaluation of prototypes will correct faulty guesses and do so with helpful specificity."*
+  6. **Entregables evolutivos de Desarrollo Iterativo: Design Proof, Alpha, Beta (con aprendices reales) y Gold (2012, Cap. 5, pp. 46–48 [págs. PDF 61–63]):**
+     > *"The design proof is essentially a visual, functional demonstration of the proposed solution that integrates samples of all components to test and prove viability. It has greater functionality or usability than the design prototypes and is built with the same tools that will produce the final deliverable. [...] The alpha is a complete version of the instructional application to be validated against the approved design. All content and media are implemented. [...] The beta release should be evaluated by not only subject matter experts, but also by actual learners representative of the target population. [...] Construction of the gold release is the final phase of development."*
+  7. **Pasivos y riesgos explícitos: violar «amplitud antes que profundidad», ciclado perpetuo y delegación con veto (2012, Cap. 4, pp. 37–38 [págs. PDF 52–53]; Cap. 11, p. 122 [pág. PDF 137]; Cap. 12, pp. 128, 132 [págs. PDF 143, 147]; Allen, 2014, pág. PDF 17):**
+     > *"Perhaps the biggest liability with SAM is that many people do not resist this temptation and dive into a design too deeply. Too much depth too soon can result in a variety of unfortunate outcomes including an overall catastrophe."*
+     > *"Time will eventually run out, and excessive fine-tuning can endanger completion... But it would often be better to stop, reserve any remaining time and budget for making improvements later, roll out the product, and gain experience with learners."*
+     > *"The project manager needs to be wary of delegation that removes real decision makers from the process. Major problems may result because the person who steps back and isn’t involved closely may retain the power to veto decisions made by his or her delegate."*

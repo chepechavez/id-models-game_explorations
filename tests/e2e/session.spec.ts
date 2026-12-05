@@ -1,8 +1,27 @@
 import { test, expect } from '@playwright/test';
+import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { CaseItem, ModelGuideItem } from '../../src/types';
 
-const ARTIFACT_DIR =
-  '/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p/33ae8cd4-e5bc-4b61-8ab4-101fd360dcca';
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const cases = JSON.parse(
+  fs.readFileSync(path.resolve(__dirname, '../../content/cases.json'), 'utf-8')
+) as CaseItem[];
+const models = JSON.parse(
+  fs.readFileSync(path.resolve(__dirname, '../../content/models.json'), 'utf-8')
+) as ModelGuideItem[];
+const SCREENSHOT_DIR = process.env.SESSION_SCREENSHOT_DIR || '';
+
+async function maybeScreenshot(
+  page: import('@playwright/test').Page,
+  filename: string,
+  fullPage = true
+) {
+  if (!SCREENSHOT_DIR) return;
+  await page.screenshot({ path: path.join(SCREENSHOT_DIR, filename), fullPage });
+}
 
 test('Flujo completo E2E: Docente + Proyección + Estudiantes + Cambio de respuesta + Vademécum + Mapa de Decisiones', async ({
   browser,
@@ -15,7 +34,9 @@ test('Flujo completo E2E: Docente + Proyección + Estudiantes + Cambio de respue
   // 1. Pestaña del Docente: Crear una sala de 6 rondas (en modo local-broadcast determinista para E2E)
   const hostPage = await context.newPage();
   await hostPage.goto('/?local=1#/host');
-  await expect(hostPage.locator('h1')).toContainText('Configurar Nueva Sesión');
+  await expect(hostPage.locator('h1')).toContainText('Configurar nueva sesión');
+  await expect(hostPage.locator('#select-rounds-21')).toBeVisible();
+  await expect(hostPage.getByLabel(/SAM \(Successive Approximation\)/)).toBeChecked();
 
   await hostPage.click('#select-rounds-6');
   await hostPage.click('#create-room-btn');
@@ -29,10 +50,7 @@ test('Flujo completo E2E: Docente + Proyección + Estudiantes + Cambio de respue
   const screenPage = await context.newPage();
   await screenPage.goto(`/#/screen/${roomCode}`);
   await expect(screenPage.locator('#screen-lobby')).toBeVisible();
-  await screenPage.screenshot({
-    path: path.join(ARTIFACT_DIR, 'live_screen_lobby.png'),
-    fullPage: true,
-  });
+  await maybeScreenshot(screenPage, 'live_screen_lobby.png', true);
 
   // 3. Pestaña de Estudiante (vista móvil) uniéndose con código + apodo
   const studentPage = await context.newPage();
@@ -44,79 +62,70 @@ test('Flujo completo E2E: Docente + Proyección + Estudiantes + Cambio de respue
 
   await expect(studentPage.locator('#student-lobby-state')).toBeVisible();
 
-  // Verificar que el Vademécum está disponible desde antes/durante la Ronda 1
+  // Verificar que el Vademécum está disponible desde antes/durante la Ronda 1 e incluye los 7 modelos y SAM
   await studentPage.click('#tab-guide-btn');
   await expect(studentPage.locator('#vademecum-guide')).toBeVisible();
-  await studentPage.screenshot({
-    path: path.join(ARTIFACT_DIR, 'live_student_vademecum.png'),
-    fullPage: false,
-  });
+  await expect(studentPage.locator('#guide-card-sam')).toBeVisible();
+  await maybeScreenshot(studentPage, 'live_student_vademecum.png', false);
   await studentPage.click('#tab-brief-btn');
 
-  // 4. El Docente abre la Ronda 1 (Caso 1: am-1 -> respuesta correcta: action-mapping)
+  // 4. El Docente abre la Ronda 1
   await hostPage.click('#host-start-round-1-btn');
 
   await expect(studentPage.locator('#student-case-brief')).toBeVisible();
   await expect(screenPage.locator('#screen-case-brief')).toBeVisible();
 
-  // Estudiante elige inicialmente un distractor ('backward-design') y luego CAMBIA su respuesta a 'action-mapping' antes del cierre
-  await studentPage.click('#option-btn-backward-design');
-  await expect(studentPage.locator('#current-choice-indicator')).toContainText('Backward Design');
+  const round1Title = (await studentPage.locator('#student-case-brief h2').textContent())?.trim();
+  const round1Case = cases.find((c) => c.title === round1Title)!;
+  expect(round1Case).toBeTruthy();
 
-  await studentPage.click('#option-btn-action-mapping');
-  await expect(studentPage.locator('#current-choice-indicator')).toContainText('Action Mapping');
+  const wrongRound1Opt = round1Case.options.find((o) => o !== round1Case.model)!;
+  const wrongRound1Model = models.find((m) => m.id === wrongRound1Opt)!;
+  const correctRound1Model = models.find((m) => m.id === round1Case.model)!;
 
-  await studentPage.screenshot({
-    path: path.join(ARTIFACT_DIR, 'live_student_round_open.png'),
-    fullPage: false,
-  });
-  await screenPage.screenshot({
-    path: path.join(ARTIFACT_DIR, 'live_screen_round_open.png'),
-    fullPage: true,
-  });
+  // Estudiante elige inicialmente un distractor y luego CAMBIA su respuesta a la correcta antes del cierre
+  await studentPage.click(`#option-btn-${wrongRound1Opt}`);
+  await expect(studentPage.locator('#current-choice-indicator')).toContainText(
+    wrongRound1Model.shortName
+  );
+
+  await studentPage.click(`#option-btn-${round1Case.model}`);
+  await expect(studentPage.locator('#current-choice-indicator')).toContainText(
+    correctRound1Model.shortName
+  );
+
+  await maybeScreenshot(studentPage, 'live_student_round_open.png', false);
+  await maybeScreenshot(screenPage, 'live_screen_round_open.png', true);
 
   // Verificar que el panel del docente registra "Respondieron: 1 / 1"
   await expect(hostPage.locator('#host-answer-counter')).toContainText('Respondieron: 1 / 1');
-  await hostPage.screenshot({
-    path: path.join(ARTIFACT_DIR, 'live_host_panel_open.png'),
-    fullPage: true,
-  });
+  await maybeScreenshot(hostPage, 'live_host_panel_open.png', true);
 
   // 5. El Docente cierra y revela la Ronda 1
   await hostPage.click('#host-close-and-reveal-btn');
 
   // Verificar que en la pantalla del estudiante y en la proyección aparece el feedback validado y el puntaje > 600
   await expect(studentPage.locator('#student-revealed-state')).toBeVisible();
-  await expect(studentPage.locator('#my-choice-feedback-card')).toContainText('Cathy Moore');
+  await expect(studentPage.locator('#my-choice-feedback-card')).toContainText('Modelo idóneo');
   const scoreBadgeText = await studentPage.locator('#student-score-badge').textContent();
   expect(scoreBadgeText).toMatch(/[6-9]\d\d|1000/);
 
-  await studentPage.screenshot({
-    path: path.join(ARTIFACT_DIR, 'live_student_revealed_feedback.png'),
-    fullPage: false,
-  });
-  await screenPage.screenshot({
-    path: path.join(ARTIFACT_DIR, 'live_screen_revealed_feedback.png'),
-    fullPage: true,
-  });
+  await maybeScreenshot(studentPage, 'live_student_revealed_feedback.png', false);
+  await maybeScreenshot(screenPage, 'live_screen_revealed_feedback.png', true);
 
   // 6. Simular reconexión del estudiante recargando la página y verificando que conserva su puntaje
   await studentPage.reload();
   await expect(studentPage.locator('#student-score-badge')).toContainText(scoreBadgeText || '');
 
-  // 7. Avanzar por las rondas 2 a 6 hasta el Podio Final y el Mapa de Decisiones
-  const correctModelsForRemainingRounds = [
-    'backward-design',
-    'pebble-in-the-pond',
-    'addie',
-    'dick-carey',
-    '4c-id',
-  ];
-
-  for (let r = 0; r < correctModelsForRemainingRounds.length; r++) {
+  // 7. Avanzar por las rondas 2 a 6 resolviendo dinámicamente cada caso según su título
+  for (let r = 1; r < 6; r++) {
     await hostPage.click('#host-next-round-btn');
-    const targetOption = correctModelsForRemainingRounds[r];
-    await studentPage.click(`#option-btn-${targetOption}`);
+    await expect(studentPage.locator('#student-case-brief')).toBeVisible();
+    const caseTitle = (await studentPage.locator('#student-case-brief h2').textContent())?.trim();
+    const currentCase = cases.find((c) => c.title === caseTitle)!;
+    expect(currentCase).toBeTruthy();
+
+    await studentPage.click(`#option-btn-${currentCase.model}`);
     await hostPage.click('#host-close-and-reveal-btn');
     await expect(studentPage.locator('#student-revealed-state')).toBeVisible();
   }
@@ -126,12 +135,10 @@ test('Flujo completo E2E: Docente + Proyección + Estudiantes + Cambio de respue
 
   await expect(screenPage.locator('#screen-final-summary')).toBeVisible();
   await expect(screenPage.locator('#cohort-decision-map')).toBeVisible();
+  await expect(screenPage.locator('#cohort-decision-map')).toContainText('SAM');
   await expect(studentPage.locator('#student-final-state')).toBeVisible();
 
-  await screenPage.screenshot({
-    path: path.join(ARTIFACT_DIR, 'live_screen_final_decision_map.png'),
-    fullPage: true,
-  });
+  await maybeScreenshot(screenPage, 'live_screen_final_decision_map.png', true);
 
   await context.close();
 });

@@ -162,6 +162,156 @@
     }
   },
   {
+    "id": "sam-1",
+    "model": "sam",
+    "level": 1,
+    "title": "Parálisis por guiones ambiguos y aprobaciones tardías en módulo de inducción",
+    "sector": "Telecomunicaciones y Experiencia del Cliente",
+    "client": "Operadora Móvil ConectaTel (Equipo interno de 2 personas: diseñadora y desarrolladora en herramienta rápida)",
+    "brief": "En los últimos tres cursos virtuales internos, el departamento de capacitación invirtió semanas redactando extensos documentos de especificación y guiones escritos para el comité directivo. Aunque los directores firmaron cada documento en el papel, al ver el curso terminado tres meses después reclamaron que 'no se parece en nada a lo que imaginaban' y pidieron reescribir todo desde cero o añadir más texto explicativo. Ahora necesitan lanzar en 5 semanas un módulo práctico de atención de reclamos para asesores. El equipo interno consta de solo dos personas que trabajan juntas con una herramienta de autoría rápida, sin programadores externos ni producción audiovisual aparte, y buscan descartar los guiones extensos en papel para construir versiones funcionales rápidas con textos de relleno y figuras simples desde la primera semana.",
+    "constraints": [
+      "Plazo de entrega: 5 semanas con un equipo compacto de dos personas que integran diseño y construcción en una herramienta de autoría rápida (sin tercerización ni programación a medida).",
+      "Está prohibido esperar a tener un documento maestro aprobado antes de mostrar pantallas interactivas; se exige generar al menos tres propuestas visuales distintas y descartables desde los primeros días.",
+      "Cada aproximación debe evaluarse temprano junto con asesores reales para corregir el rumbo cuando los cambios aún cuestan poco."
+    ],
+    "successMetric": "Entregar el módulo interactivo funcional en 5 semanas tras al menos tres ciclos rápidos de evaluación, diseño y ajuste sin retrabajos tardíos de especificación.",
+    "options": [
+      "sam",
+      "addie"
+    ],
+    "feedback": {
+      "sam": {
+        "verdict": "correct",
+        "label": "¿Por qué SÍ es SAM — en su variante SAM1 (Allen & Sites, 2012)?",
+        "text": "El caso presenta exactamente las condiciones de SAM1 descritas por Allen y Sites (2012, Cap. 1, pp. 6–7; Cap. 4, pp. 33–36): un proyecto acotado ejecutado por un equipo pequeño cohesionado con herramienta rápida y sin programación externa. En lugar de producir documentos o storyboards que cada aprobador interpreta distinto y que paralizan las firmas hasta el final, SAM1 ejecuta un bucle continuo de evaluación, diseño y desarrollo en al menos tres aproximaciones rápidas con prototipos simples y desechables.",
+        "source": "Allen & Sites (2012). Leaving ADDIE for SAM, Cap. 1 (pp. 6–7), Cap. 4 (pp. 33–36) y Cap. 8 (p. 98).",
+        "quote": "A basic iterative process... is very effective and well suited to smaller projects, especially when 1) an individual works alone or a small team of individuals works in unison and 2) no specialized skills such as software programming or video production require involvement of others."
+      },
+      "addie": {
+        "verdict": "trap",
+        "label": "Trampa frecuente: ¿Por qué NO es ADDIE tradicional (Branch)?",
+        "text": "Seguir aprobando guiones y especificaciones en papel antes de construir pantallas reproduce exactamente las dos patologías que Allen y Sites (2012, pp. 6–7) critican del flujo secuencial: múltiples interpretaciones del mismo texto, autocensura de interacciones valiosas por miedo al rechazo en papel y reclamos tardíos al ver el producto final.",
+        "source": "Allen & Sites (2012). Leaving ADDIE for SAM, Cap. 1 (pp. 6–7) y Cap. 2 (p. 16)."
+      },
+      "action-mapping": {
+        "verdict": "no",
+        "label": "¿Por qué NO basta con Action Mapping (Cathy Moore)?",
+        "text": "Aunque Action Mapping también promueve actividades prácticas, el encargo aquí requiere específicamente un modelo de proceso iterativo de desarrollo de software educativo (SAM1: Evaluate → Design → Develop en 3 ciclos de prototipos funcionales descartables desde el día 1) para superar la ambigüedad entre diseñadora y comité.",
+        "source": "Allen & Sites (2012, Cap. 4, pp. 33–36); Moore, C. (2017, Cap. 14, p. 358)."
+      }
+    },
+    "takeaway": "Cuando los guiones escritos se interpretan distinto y el equipo es pequeño sin desarrollo programado externo, iterar rápidamente prototipos funcionales desechables (SAM1) evita la parálisis de aprobaciones y los retrabajos tardíos.",
+    "artifactUnlocked": "3 Prototipos Rápidos Desechables (SAM1) + Módulo Interactivo Funcional",
+    "validation": {
+      "status": "validated",
+      "notebookRef": "Allen & Sites (2012). Leaving ADDIE for SAM, Cap. 1 (p. 6), Cap. 4 (p. 33) & Cap. 8 (p. 98).",
+      "verifiedQuote": "The requirement within these traditional processes to gain explicit approval drives training departments to create designs that are readily communicated through specification documents or storyboards, both of which are notorious for multiple interpretations... The rule is to keep prototypes simple, quick, and imperfect to avoid becoming attached to them."
+    }
+  },
+  {
+    "id": "sam-2",
+    "model": "sam",
+    "level": 2,
+    "title": "Simulador bancario programado por proveedor externo bajo restricciones técnicas estrictas",
+    "sector": "Banca Corporativa y Operación de Plataforma",
+    "client": "Banco Metropolitano (1.200 cajeros y asesores de sucursal)",
+    "brief": "El banco implementará un nuevo software de tesorería y debe entrenar a 1.200 empleados con un simulador interactivo a medida. A diferencia de un módulo sencillo, el proyecto abarca seis familias de operaciones distintas y será construido mediante programación personalizada por una agencia externa ubicada en otro país, bajo políticas estrictas de firewall y plataforma LMS. En un proyecto previo, el equipo perdió un mes entero perfeccionando la estética de las primeras pantallas antes de diseñar el resto del curso, agotando el presupuesto y dejando la mitad de los temas con pantallas planas de lectura. La gerencia exige realizar un taller presencial intensivo de tres días con todos los involucrados clave para alinear criterios antes de fijar el cronograma, probar primero una muestra funcional mínima construida ya con el código y plataforma definitivos, y exigir que la penúltima entrega sea validada no solo por expertos sino por cajeros reales antes de liberar la versión final.",
+    "constraints": [
+      "La construcción técnica será contratada a una firma externa de programación bajo arquitectura de seguridad y LMS específicos.",
+      "Antes de invertir en producción masiva, debe validarse en vivo una demostración funcional parcial montada con las herramientas finales y sobre la red real del banco, seguida de entregas progresivas hasta probar una versión candidata completa con empleados reales.",
+      "Se impone la regla estricta de no superar tres rondas de ajuste en un tipo de contenido hasta haber cubierto todos los tipos de operación del simulador."
+    ],
+    "successMetric": "Validar la viabilidad técnica y pedagógica antes de la producción masiva y liberar la versión definitiva sin errores funcionales ni retrasos presupuestales.",
+    "options": [
+      "sam",
+      "pebble-in-the-pond",
+      "action-mapping"
+    ],
+    "feedback": {
+      "sam": {
+        "verdict": "correct",
+        "label": "¿Por qué SÍ es SAM — en su variante SAM2 (Allen & Sites, 2012)?",
+        "text": "Responde al pie de la letra a las condiciones de SAM2 (Allen & Sites, 2012, Cap. 5, pp. 39–48; Cap. 11, pp. 121–122): gran volumen de contenido desarrollado mediante programación externa por otra agencia; taller Savvy Start de 3 días antes de cerrar el Project Plan; regla de 'amplitud antes que profundidad' (máximo 3 iteraciones por tipo de contenido); validación temprana de diseño y LMS en el Design Proof; y ciclos Alpha → Beta (probada con cajeros reales, no solo SMEs) → Gold.",
+        "source": "Allen & Sites (2012). Leaving ADDIE for SAM, Cap. 5 (pp. 39–48) y Cap. 11 (pp. 121–122); Allen (2014, pp. 11–22).",
+        "quote": "Projects with large amounts of content, e-learning projects developed through programming rather than with quicker authoring tools, and organizations that need to begin development production only after design has been completed (such as when development is contracted out), are examples of when SAM2 may be needed."
+      },
+      "pebble-in-the-pond": {
+        "verdict": "trap",
+        "label": "Trampa frecuente: ¿Por qué NO basta con Pebble in the Pond (Merrill)?",
+        "text": "Aunque Merrill también construye un prototipo funcional de problemas, él mismo advierte (2013, pp. 252–253) que su modelo termina en el diseño y deja fuera la transferencia a programación externa, las pruebas de viabilidad sobre red/LMS (Design Proof) y los hitos evolutivos Alpha, Beta con usuarios y Gold.",
+        "source": "Merrill, M. D. (2013). First Principles of Instruction, Cap. 11 (pp. 252–253)."
+      },
+      "action-mapping": {
+        "verdict": "no",
+        "label": "¿Por qué NO es Action Mapping (Cathy Moore)?",
+        "text": "Action Mapping ofrece un mapa de acciones y un proyecto de 4 páginas, pero no estructura el traspaso formal a un proveedor extranjero de programación ni el control de entregas Alpha/Beta/Gold bajo reglas de amplitud antes que profundidad.",
+        "source": "Moore, C. (2017). Map It, Cap. 14 (p. 358); Allen & Sites (2012, Cap. 5, pp. 39–47)."
+      }
+    },
+    "takeaway": "Cuando el desarrollo interactivo requiere programación a medida o un proveedor externo, SAM2 combina el taller Savvy Start, la regla de amplitud antes que profundidad, el Design Proof en plataforma real y entregas evolutivas Alpha → Beta (con aprendices) → Gold.",
+    "artifactUnlocked": "Prototipos Savvy Start + Project Plan + Design Proof + Entregas Alpha / Beta (con usuarios) / Gold",
+    "validation": {
+      "status": "validated",
+      "notebookRef": "Allen & Sites (2012). Leaving ADDIE for SAM, Cap. 5 (pp. 39, 46–48) & Cap. 11 (p. 122).",
+      "verifiedQuote": "The design proof is essentially a visual, functional demonstration of the proposed solution that integrates samples of all components to test and prove viability. It has greater functionality or usability than the design prototypes and is built with the same tools that will produce the final deliverable."
+    }
+  },
+  {
+    "id": "sam-3",
+    "model": "sam",
+    "level": 3,
+    "title": "Cinco expertos enfrentados en diseño de simulador de negociación clínica compleja",
+    "sector": "Salud Privada y Habilidades de Comunicación Crítica",
+    "client": "Red Hospitalaria VitalMed (280 coordinadores de admisión y urgencias)",
+    "brief": "Cinco especialistas médicos y administrativos llevan dos meses bloqueados discutiendo qué debe incluir un simulador interactivo de 6 horas para manejar conversaciones difíciles con familias en crisis, sin avanzar en ninguna pantalla. Cada experto defiende decenas de diapositivas teóricas y exige exámenes de selección múltiple de cuatro opciones ('a, b, c, d') al final, con retroalimentación inmediata de 'Correcto/Incorrecto'. El director médico pide un modelo ágil que destrabe el conflicto mediante un taller intensivo con patrocinador, supervisor, expertos y aprendices recientes: empezar diseñando hacia atrás desde la situación clínica más avanzada, lanzar propuestas visuales rápidas para preguntar '¿por qué no deberíamos hacer esto?' y sustituir las pruebas memorísticas por retos inmersivos donde el aprendiz actúe y experimente primero las consecuencias realistas de sus decisiones antes de recibir un juicio externo.",
+    "constraints": [
+      "Duración estimada del programa interactivo: 6 horas de entrenamiento inmersivo en 8 semanas de desarrollo total.",
+      "Los expertos no logran consensuar qué hacer mediante preguntas abiertas; se necesita prototipar de inmediato escenarios con contexto rico, retos inmediatos y retroalimentación por consecuencias naturales antes que juicios.",
+      "El director teme que el equipo se enamore de las mejoras tardías y siga iterando sin fecha de fin, por lo que exige clasificar requisitos en niveles de prioridad (imprescindibles, deseables y futuros) y limitar a tres las aproximaciones por módulo para salir a tiempo."
+    ],
+    "successMetric": "Destrabar a los 5 expertos en los primeros 3 días con prototipos desechables y lanzar en 8 semanas un simulador significativo, memorable y motivador sin caer en un ciclo infinito de rediseños.",
+    "options": [
+      "sam",
+      "action-mapping",
+      "addie",
+      "4c-id"
+    ],
+    "feedback": {
+      "sam": {
+        "verdict": "correct",
+        "label": "¿Por qué SÍ es SAM con rejillas CCAF (Allen & Sites, 2012; Allen, 2014)?",
+        "text": "Integra todas las piezas distintivas de SAM: destraba a los 5 expertos en el Savvy Start reuniendo a financiador, supervisor y aprendices recientes, diseñando hacia atrás desde la habilidad más avanzada y cambiando el bloqueante '¿qué hacemos?' por '¿por qué no deberíamos hacer esto?' sobre 3 prototipos desechables; reemplaza las diapositivas y el 'a, b, c, d' mediante rejillas CCAF (Contexto, Desafío, Actividad y Consecuencias realistas antes de juicios); y frena el ciclado perpetuo con prioridades Threshold/Target/Future/Epic y la regla de 3 iteraciones.",
+        "source": "Allen & Sites (2012). Leaving ADDIE for SAM, Cap. 3 (pp. 26–28), Cap. 4 (pp. 37–38), Cap. 8 (p. 98); Allen (2014, pp. 8–15).",
+        "quote": "In general, good instructional events offer consequences in the most realistic ways possible and put forth judgments only after it has become apparent that the learner needs direction."
+      },
+      "action-mapping": {
+        "verdict": "trap",
+        "label": "Trampa frecuente: ¿Por qué NO basta con Action Mapping (Cathy Moore)?",
+        "text": "Aunque Cathy Moore también rechaza las diapositivas pasivas y el 'tell-and-test', Action Mapping no incluye la mecánica grupal del Savvy Start con 3 prototipos obligatoriamente distintos, ni las rejillas CCAF con postergación del juicio frente a consecuencias naturales, ni el esquema ágil de prioridades (Threshold/Target/Future/Epic) y entregas Alpha/Beta/Gold para acotar el ciclado perpetuo.",
+        "source": "Moore, C. (2017). Map It, Cap. 14 (p. 358); Allen & Sites (2012, pp. 26–28, 37–38); Allen (2014, p. 15)."
+      },
+      "addie": {
+        "verdict": "trap",
+        "label": "Segunda trampa: ¿Por qué NO es ADDIE tradicional (Branch)?",
+        "text": "La discusión de 2 meses sin producir pantallas muestra el fracaso de esperar análisis exhaustivos y consensos de contenido en papel cuando múltiples expertos defienden sus propios temas ('staunch advocates', Allen & Sites, 2012, p. 7).",
+        "source": "Allen & Sites (2012). Leaving ADDIE for SAM, Cap. 1 (pp. 6–7) y Cap. 2 (p. 18)."
+      },
+      "4c-id": {
+        "verdict": "no",
+        "label": "¿Por qué NO es 4C-ID (van Merriënboer)?",
+        "text": "Un programa interactivo de 6 horas está muy por debajo de la regla de ≥ 100 horas de 4C-ID (van Merriënboer, Kirschner & Frèrejean, 2024, p. 11), y 4C-ID no ofrece mecanismos de taller rápido ni control ágil de prioridades de entrega para destrabar expertos en 8 semanas.",
+        "source": "van Merriënboer, Kirschner & Frèrejean (2024). Ten Steps to Complex Learning, Cap. 1 (p. 11)."
+      }
+    },
+    "takeaway": "Ante expertos bloqueados y riesgo de ciclado interminable, el Savvy Start (trabajando hacia atrás y preguntando '¿por qué no hacer esto?') combinado con rejillas CCAF (consecuencias antes que juicios) y prioridades de iteración acotadas permite entregar experiencias memorables a tiempo.",
+    "artifactUnlocked": "3 Prototipos Savvy Start + Rejillas de Contenido CCAF + Matriz Threshold/Target/Future + Entrega Gold",
+    "validation": {
+      "status": "validated",
+      "notebookRef": "Allen & Sites (2012). Leaving ADDIE for SAM, Cap. 3 (pp. 26–28), Cap. 4 (pp. 37–38) & Cap. 8 (p. 98); Allen (2014, pp. 8–15).",
+      "verifiedQuote": "Put forward a design proposal quickly and ask, ‘Why shouldn’t we do this?’... In general, good instructional events offer consequences in the most realistic ways possible and put forth judgments only after it has become apparent that the learner needs direction."
+    }
+  },
+  {
     "id": "4cid-1",
     "model": "4c-id",
     "level": 1,
@@ -387,7 +537,7 @@
     "options": [
       "addie",
       "4c-id",
-      "pebble-in-the-pond"
+      "sam"
     ],
     "feedback": {
       "addie": {
@@ -402,6 +552,12 @@
         "label": "Trampa frecuente: ¿Por qué NO es 4C-ID (van Merriënboer)?",
         "text": "Intentar imponer los 10 Pasos de 4C-ID como único molde para 80 asignaturas universitarias heterogéneas con 35 diseñadores juniors paralizaría la operación y tampoco resuelve la gobernanza de implementación y evaluación institucional.",
         "source": "van Merriënboer, Kirschner & Frèrejean (2024). Ten Steps to Complex Learning, Cap. 1 (pp. 11–12)."
+      },
+      "sam": {
+        "verdict": "trap",
+        "label": "Segunda trampa: ¿Por qué NO basta con SAM (Allen & Sites)?",
+        "text": "Aunque SAM también opera de forma iterativa y ágil, Allen y Sites (2012, Cap. 5, pp. 40–48) diseñaron el proceso para llevar productos formativos hasta su entrega Gold, sin proveer la gobernanza universitaria multiproveedor de ADDIE para alinear 10 sedes con una Implementation Strategy para tutores y un Evaluation Plan en 3 niveles para 80 asignaturas.",
+        "source": "Allen & Sites (2012). Leaving ADDIE for SAM, Cap. 5 (pp. 40–48); Branch, R. M. (2009, pp. 17–18, 166–167)."
       },
       "pebble-in-the-pond": {
         "verdict": "no",
@@ -442,7 +598,7 @@
       "addie",
       "dick-carey",
       "action-mapping",
-      "4c-id"
+      "sam"
     ],
     "feedback": {
       "addie": {
@@ -463,6 +619,12 @@
         "label": "Segunda trampa: Por qué NO basta con Dick & Carey",
         "text": "El modelo de Dick y Carey se enfoca en el diseño y evaluación micro-curricular de la instrucción (dejando la evaluación sumativa fuera del proceso de diseño per se, p. 8), mientras que aquí el mandato central del cliente es el ciclo completo de gobernanza de los 5 entregables de fase de Branch.",
         "source": "Dick, Carey & Carey (2015, Cap. 1, p. 8); Branch (2009, pp. 17–18)."
+      },
+      "sam": {
+        "verdict": "no",
+        "label": "¿Por qué NO es SAM (Allen & Sites)?",
+        "text": "SAM parte intencionalmente de un análisis inicial mínimo ('adivinar para avanzar', Allen, 2014, p. 10) y requiere flexibilidad de alcance colaborativo frente a los contratos rígidos por fase, lo cual choca con una auditoría estatal que exige primero el filtro formal de recursos/motivación vs. conocimientos y 5 entregables fijos con cálculo previo de ROI.",
+        "source": "Allen & Sites (2012). Leaving ADDIE for SAM, Cap. 12 (p. 128) y Cap. 16 (p. 183); Branch (2009, pp. 12–18)."
       },
       "4c-id": {
         "verdict": "no",
@@ -549,7 +711,7 @@
     "options": [
       "dick-carey",
       "4c-id",
-      "action-mapping"
+      "sam"
     ],
     "feedback": {
       "dick-carey": {
@@ -564,6 +726,12 @@
         "label": "Trampa frecuente: ¿Por qué NO es 4C-ID (van Merriënboer)?",
         "text": "Van Merriënboer, Kirschner y Frèrejean (2024, Cap. 1, p. 11) ponen explícitamente 'calibrar una máquina' como ejemplo de tarea procedimental con poca resolución abierta de problemas donde 4C-ID resulta excesivo.",
         "source": "van Merriënboer, Kirschner & Frèrejean (2024). Ten Steps to Complex Learning, Cap. 1 (p. 11)."
+      },
+      "sam": {
+        "verdict": "no",
+        "label": "¿Por qué NO es SAM (Allen & Sites)?",
+        "text": "El principio de SAM de hacer mínimo análisis previo ('do very little upfront analysis, guess where necessary', Allen, 2014, pp. 8, 10) es contraindicado cuando una autoridad aeronáutica regulada exige delimitar psicométricamente conductas de entrada (Entry Skills Line) y demostrar congruencia auditable subhabilidad-objetivo-reactivo antes de liberar materiales.",
+        "source": "Allen (2014). Leaving ADDIE for SAM, pp. 8, 10; Allen & Sites (2012, p. 124); Dick, Carey & Carey (2015, pp. 9, 65–66)."
       },
       "action-mapping": {
         "verdict": "no",
@@ -711,7 +879,7 @@
     "options": [
       "pebble-in-the-pond",
       "dick-carey",
-      "action-mapping"
+      "sam"
     ],
     "feedback": {
       "pebble-in-the-pond": {
@@ -726,6 +894,12 @@
         "label": "Trampa frecuente: ¿Por qué NO es Dick & Carey?",
         "text": "Elaborar primero objetivos abstractos y especificaciones escritas antes de construir el prototipo con casos reales fue precisamente lo que produjo los errores de traducción y el retraso previo.",
         "source": "Merrill, M. D. (2013, Cap. 11, pp. 269–270)."
+      },
+      "sam": {
+        "verdict": "trap",
+        "label": "Segunda trampa: ¿Por qué NO basta con SAM (Allen & Sites)?",
+        "text": "Aunque SAM también evita la ambigüedad de los documentos escritos mediante prototipos funcionales tempranos, Allen y Sites (2012, Cap. 4, p. 37) aclaran que SAM es un modelo de proceso ágil —no una receta de arquitectura pedagógica— y no prescribe las 6 ondas concéntricas de Merrill para progresar por contingencias completas con demostración experta ('Show-me') ni auditar el curso con el e3 Course Critique Checklist.",
+        "source": "Allen & Sites (2012). Leaving ADDIE for SAM, Cap. 4 (p. 37); Merrill, M. D. (2013, Cap. 11, pp. 252, 269–270)."
       },
       "action-mapping": {
         "verdict": "no",
